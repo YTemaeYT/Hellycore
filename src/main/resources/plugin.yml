@@ -1,0 +1,52 @@
+name: HellyCore
+version: 1.3.0
+main: ru.hellycore.HellyCore
+api-version: '1.21'
+author: HellyTeam
+description: All-in-one core for partial-grief Paper servers.
+commands:
+  hellycore: {description: Help for HellyCore, aliases: [hc]}
+  menu: {description: Open the OlympMine main menu}
+  shop: {description: Open the OlympMine shop}
+  bal: {description: Check balance, aliases: [balance, money]}
+  pay: {description: Transfer money}
+  eco: {description: Economy administration}
+  sethome: {description: Set a home}
+  home: {description: Teleport home}
+  delhome: {description: Delete a home}
+  homes: {description: List homes}
+  setwarp: {description: Create a warp}
+  warp: {description: Teleport to a warp}
+  delwarp: {description: Delete a warp}
+  warps: {description: List warps}
+  setspawn: {description: Set server spawn}
+  spawn: {description: Teleport to spawn}
+  feed: {description: Restore hunger}
+  heal: {description: Restore health}
+  fly: {description: Toggle flight}
+  msg: {description: Send a private message, aliases: [tell, w]}
+  reply: {description: Reply to a private message, aliases: [r]}
+  hcreload: {description: Reload HellyCore}
+  pos1: {description: Set first selection point}
+  pos2: {description: Set second selection point}
+  wand: {description: Get selection wand}
+  expand: {description: Expand selection vertically}
+  set: {description: Fill selected region}
+  walls: {description: Build walls around selection}
+  rg: {description: Manage private regions}
+  don: {description: Show donation ranks}
+  kit: {description: Claim a rank kit}
+  rank: {description: Manage player ranks}
+permissions:
+  hellycore.admin:
+    description: Full HellyCore administration
+    default: op
+  hellycore.money.others:
+    description: View other players balances
+    default: op
+  hellycore.homes.unlimited:
+    description: Bypass home limit
+    default: op
+  hellycore.worldedit:
+    description: Use selection and region editing tools
+    default: op
