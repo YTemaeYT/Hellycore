@@ -1,0 +1,16 @@
+# Claim limits are permission-based. Grant hellyterritories.limit.<id>.
+claims:
+  default-limit: 3
+  limits:
+    plebey: 5
+    legioner: 8
+    centurion: 12
+    tribun: 16
+    pretor: 20
+    senator: 25
+    consul: 30
+    dictator: 35
+    caesar: 40
+    imperator: 50
+pvp-only-in-arena: false
+zones: {}
