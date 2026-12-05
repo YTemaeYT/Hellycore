@@ -40,9 +40,10 @@ The kit menu is present, but kit delivery is deliberately disabled until the exa
 
 ## Build locally
 
-Requires JDK 21 and Gradle:
+Requires JDK 21 and Gradle. The Java source is stored as a compressed text bundle in `source/`; unpack it before building:
 
 ```bash
+bash scripts/prepare-source.sh
 gradle clean build
 ```
 
