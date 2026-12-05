@@ -1,0 +1,12 @@
+settings:
+  start-balance: 100.0
+worldedit:
+  max-blocks: 10000
+regions:
+  max-volume: 250000
+kits:
+  cooldown-hours: 24
+players: {}
+warps: {}
+shop:
+  prices: {}
