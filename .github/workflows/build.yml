@@ -21,6 +21,13 @@ jobs:
           gradle-version: '8.10.2'
       - name: Restore HellyCore source
         run: bash scripts/prepare-source.sh
+      - name: Export restored Java source for implementation audit
+        run: mkdir -p audit && cp src/main/java/ru/hellycore/HellyCore.java audit/HellyCore.java
+      - name: Upload source audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: HellyCore-source-audit
+          path: audit/HellyCore.java
       - name: Merge territory status into HellyCore
         run: |
           python3 - <<'PY'
