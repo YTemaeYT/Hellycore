@@ -27,10 +27,12 @@ jobs:
           gradle-version: '8.10.2'
       - name: Restore HellyCore source
         run: bash scripts/prepare-source.sh
-      - name: Inspect HellyCore entry points
-        run: |
-          grep -nE 'class HellyCore|void onEnable|boolean onCommand|ecoCommand|economy|balance|class .*Listener|registerEvents|setExecutor' src/main/java/ru/hellycore/HellyCore.java | head -100
-          sed -n '1,240p' src/main/java/ru/hellycore/HellyCore.java
+      - name: Upload restored source for integration
+        uses: actions/upload-artifact@v4
+        with:
+          name: HellyCore-source-inspection
+          path: src/main/java/ru/hellycore/HellyCore.java
+          if-no-files-found: error
       - name: Build all plugins
         run: gradle clean build --no-daemon
       - name: Upload JAR files
