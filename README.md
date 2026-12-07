@@ -1,54 +1,53 @@
-# HellyCore 1.3.0
+# HellyCore 1.4.0 — OlympMine SMP / Анархия
 
-All-in-one core plugin for Paper 1.21.11 / Java 21. This repository is the source project; every push runs a GitHub Actions build and publishes the JAR as an artifact.
+Paper 1.21.11 · Java 21 · один общий режим SMP + Анархия.
 
-## Included systems
+## Системы
 
-- Economy: `/bal`, `/pay`, `/eco`
-- Spawn, homes and warps: `/setspawn`, `/spawn`, `/sethome`, `/home`, `/setwarp`, `/warp`
-- Private regions: `/pos1`, `/pos2`, `/wand`, `/expand`, `/rg claim`, `/rg flag`, members and ownership management
-- Selection tools: `/set` and `/walls` with a configured block limit
-- Menus: `/menu`, `/shop`, `/don`, `/kit`, `/homes`, `/warps`
-- Shop with configurable buy/sell prices
-- Staff utilities and private messages
+- Экономика: `/bal`, `/pay`, `/eco`.
+- Донат-валюта: `/gems`, `/gems pay`, `/gems give`.
+- Привилегии: `/don`, `/rank set`; покупка следующего ранга за донат-валюту через GUI.
+- Кейсы: `/cases`; админская выдача ключей `/case key give <игрок> <basic|donate> <количество>`.
+- Наборы: `/kit` и GUI `/kit`; индивидуальный 24-часовой кулдаун для каждого ранга.
+- TAB: заголовок `OLYMPMINE | АНАРХИЯ`, онлайн, донат-подсказка и префиксы рангов.
+- Чат: префиксы рангов.
+- Справа скорборда нет.
+- GUI: `/menu`, `/shop`, `/don`, `/kit`, `/cases`, `/homes`, `/warps`.
+- Приваты, дома, варпы, спавн и инструменты регионов.
 
-## Rank progression
+## Линейка привилегий
 
-| Rank | Claims | Max region volume | Homes | Own warps | Salary / 10 min |
-|---|---:|---:|---:|---:|---:|
-| Игрок | 1 | 100,000 | 1 | 0 | 1,000 $ |
-| Плебей | 2 | 125,000 | 2 | 0 | 2,000 $ |
-| Легионер | 5 | 150,000 | 5 | 0 | 3,000 $ |
-| Центурион | 10 | 175,000 | 10 | 0 | 4,000 $ |
-| Трибун | 15 | 200,000 | 15 | 0 | 5,000 $ |
-| Претор | 20 | 225,000 | 20 | 0 | 6,000 $ |
-| Сенатор | 25 | 250,000 | 25 | 0 | 7,000 $ |
-| Консул | 30 | 275,000 | 30 | 3 | 8,000 $ |
-| Диктатор | 35 | 300,000 | 35 | 4 | 9,000 $ |
-| Цезарь | 40 | 325,000 | 40 | 7 | 10,000 $ |
-| Император | 45 | 350,000 | 45 | 10 | 11,000 $ |
+| Порядок | Ранг | Приваты | Дома | Варпы | Зарплата / 10 мин | Цена в ✦ |
+|---:|---|---:|---:|---:|---:|---:|
+| 0 | Игрок | 1 | 1 | 0 | 0 | — |
+| 1 | Плебей | 2 | 2 | 0 | 2 000 $ | 50 |
+| 2 | Легионер | 5 | 5 | 0 | 3 000 $ | 100 |
+| 3 | Центурион | 10 | 10 | 0 | 4 000 $ | 180 |
+| 4 | Трибун | 15 | 15 | 0 | 5 000 $ | 280 |
+| 5 | Претор | 20 | 20 | 0 | 6 000 $ | 420 |
+| 6 | Сенатор | 25 | 25 | 0 | 7 000 $ | 600 |
+| 7 | Консул | 30 | 30 | 3 | 8 000 $ | 850 |
+| 8 | Император | 35 | 35 | 4 | 9 000 $ | 1 150 |
+| 9 | Цезарь | 40 | 40 | 7 | 10 000 $ | 1 500 |
+| 10 | Астриск | 45 | 45 | 10 | 11 000 $ | 2 000 |
 
-Internal rank IDs are retained for compatibility with the current source/config. The visible Russian rank names follow the list above.
+Император занимает место прежнего Диктатора, Астриск — верхнюю ступень вместо прежнего Императора. Цезарь остаётся между ними.
 
-## Resource-pack integration
+## Кейсы и наборы
 
-The menu titles and rank labels use custom Unicode glyphs from the supplied OlympMine resource pack. Install the matching pack on the server and keep its font providers intact. The plugin does not bundle or redistribute the pack.
+При первом запуске создаётся `plugins/HellyCore/cases.yml` с обычным и донат-кейсом. Список наград редактируется там. Ключи — именные предметы, выдаются администратором. Наборы и кулдауны настраиваются в `config.yml` в `kits.items` и `kits.cooldown-hours`.
 
-## Kits status
+Покупка ранга в меню `/don` списывает донат-валюту и назначает выбранный ранг. Администратор может выдать валюту командой `/gems give <игрок> <количество>`.
 
-The kit menu is present, but kit delivery is deliberately disabled until the exact kit contents are confirmed from the kit file. The example entries in `config.yml` are not currently granted by `/kit`.
+## Сборка
 
-## Build locally
-
-Requires JDK 21 and Gradle. The Java source is stored as a compressed text bundle in `source/`; unpack it before building:
+В репозитории Java-код хранится в `source/HellyCore.java.gz.b64`. GitHub Actions распаковывает его и собирает JAR на Java 21:
 
 ```bash
 bash scripts/prepare-source.sh
-gradle clean build
+gradle clean build --no-daemon
 ```
 
-The JAR is created in `build/libs/HellyCore-1.3.0.jar`.
+Артефакт Actions: `HellyCore-1.4.0`, внутри `HellyCore-1.4.0.jar`.
 
-## Install
-
-Copy the built JAR into the Paper server's `plugins/` directory and restart the server. Test claims and block-editing commands on a backup/test world before using them on the live server.
+Перед установкой на основной сервер проверь сборку и команды на тестовом мире. Необходим Paper 1.21.11 и Java 21.
