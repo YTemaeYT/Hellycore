@@ -1,4 +1,4 @@
-name: Build HellyCore and Territories
+name: Build HellyCore (single JAR)
 
 on:
   push:
@@ -27,19 +27,63 @@ jobs:
           gradle-version: '8.10.2'
       - name: Restore HellyCore source
         run: bash scripts/prepare-source.sh
-      - name: Upload restored source for integration
+      - name: Integrate territory status into HellyCore
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('src/main/java/ru/hellycore/HellyCore.java')
+          s=p.read_text()
+          s=s.replace('import org.bukkit.*;', 'import org.bukkit.*;\\nimport net.kyori.adventure.text.Component;\\nimport net.kyori.adventure.text.format.NamedTextColor;')
+          needle='''        getServer().getScheduler().runTaskTimer(this, () -> {
+              for (Player online : Bukkit.getOnlinePlayers()) {
+                  int ri = rankIndex(online);
+                  if (ri > 0) changeBalance(online.getUniqueId(), SALARIES[ri]);
+                  updatePlayerList(online);
+              }
+          }, 12000L, 12000L);'''
+          repl=needle+'''
+          getServer().getScheduler().runTaskTimer(this, () -> {
+              for (Player online : Bukkit.getOnlinePlayers()) {
+                  String status = territoryStatus(online);
+                  NamedTextColor color = status.equals("Зона спавна") || status.equals("Ваша территория") ? NamedTextColor.GREEN :
+                      status.equals("PvP-арена") ? NamedTextColor.RED :
+                      status.equals("Занятая территория") ? NamedTextColor.YELLOW : NamedTextColor.GRAY;
+                  online.sendActionBar(Component.text(status, color));
+              }
+          }, 0L, 10L);'''
+          if needle not in s: raise SystemExit('Could not locate scheduler insertion point')
+          s=s.replace(needle,repl)
+          needle='    private boolean canBuild(Player p,Location l){'
+          helper='''    private String territoryStatus(Player p) {
+              Location l=p.getLocation();
+              if (insideConfiguredZone(l,"spawn")) return "Зона спавна";
+              if (insideConfiguredZone(l,"arena")) return "PvP-арена";
+              Region r=regionAt(l);
+              if(r==null) return "Свободная территория";
+              if(r.owner().equals(p.getUniqueId()) || regions.getStringList("regions."+r.id()+".members").contains(p.getUniqueId().toString())) return "Ваша территория";
+              return "Занятая территория";
+          }
+          private boolean insideConfiguredZone(Location l,String name) {
+              String path="zones."+name+".";
+              if(l.getWorld()==null || !getConfig().contains(path+"world") || !l.getWorld().getName().equals(getConfig().getString(path+"world"))) return false;
+              int x=l.getBlockX(),y=l.getBlockY(),z=l.getBlockZ();
+              return x>=Math.min(getConfig().getInt(path+"x1"),getConfig().getInt(path+"x2")) && x<=Math.max(getConfig().getInt(path+"x1"),getConfig().getInt(path+"x2"))
+                  && y>=Math.min(getConfig().getInt(path+"y1"),getConfig().getInt(path+"y2")) && y<=Math.max(getConfig().getInt(path+"y1"),getConfig().getInt(path+"y2"))
+                  && z>=Math.min(getConfig().getInt(path+"z1"),getConfig().getInt(path+"z2")) && z<=Math.max(getConfig().getInt(path+"z1"),getConfig().getInt(path+"z2"));
+          }
+
+          '''
+          if needle not in s: raise SystemExit('Could not locate region protection method')
+          s=s.replace(needle,helper+needle)
+          p.write_text(s)
+          PY
+          sed -i 's/version = "1.4.0"/version = "1.5.0"/' build.gradle.kts
+          sed -i "s/version: 1.4.0/version: 1.5.0/" src/main/resources/plugin.yml
+      - name: Build HellyCore only
+        run: gradle :build --no-daemon
+      - name: Upload single HellyCore JAR
         uses: actions/upload-artifact@v4
         with:
-          name: HellyCore-source-inspection
-          path: src/main/java/ru/hellycore/HellyCore.java
-          if-no-files-found: error
-      - name: Build all plugins
-        run: gradle clean build --no-daemon
-      - name: Upload JAR files
-        uses: actions/upload-artifact@v4
-        with:
-          name: HellyCore-1.5.0-plugins
-          path: |
-            build/libs/*.jar
-            territories/build/libs/*.jar
+          name: HellyCore-1.5.0-single
+          path: build/libs/HellyCore-1.5.0.jar
           if-no-files-found: error
