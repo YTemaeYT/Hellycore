@@ -1,4 +1,3 @@
-# Claim limits are permission-based. Grant hellyterritories.limit.<id>.
 claims:
   default-limit: 3
   limits:
@@ -9,8 +8,10 @@ claims:
     pretor: 20
     senator: 25
     consul: 30
-    dictator: 35
+    imperator: 35
     caesar: 40
-    imperator: 50
+    astrisk: 50
 pvp-only-in-arena: false
+cases:
+  economy-command: "eco give %player% %amount%"
 zones: {}
