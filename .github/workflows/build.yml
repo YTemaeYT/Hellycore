@@ -1,59 +1,48 @@
 name: Build HellyCore (single JAR)
-
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
       - name: Restore HellyCore source
         run: bash scripts/prepare-source.sh
-      - name: Integrate territory status into HellyCore
+      - name: Merge territory status into HellyCore
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p=Path('src/main/java/ru/hellycore/HellyCore.java')
           s=p.read_text()
           s=s.replace('import org.bukkit.*;', 'import org.bukkit.*;\\nimport net.kyori.adventure.text.Component;\\nimport net.kyori.adventure.text.format.NamedTextColor;')
-          needle='''        getServer().getScheduler().runTaskTimer(this, () -> {
-              for (Player online : Bukkit.getOnlinePlayers()) {
-                  int ri = rankIndex(online);
-                  if (ri > 0) changeBalance(online.getUniqueId(), SALARIES[ri]);
-                  updatePlayerList(online);
-              }
-          }, 12000L, 12000L);'''
-          repl=needle+'''
-          getServer().getScheduler().runTaskTimer(this, () -> {
-              for (Player online : Bukkit.getOnlinePlayers()) {
-                  String status = territoryStatus(online);
-                  NamedTextColor color = status.equals("Зона спавна") || status.equals("Ваша территория") ? NamedTextColor.GREEN :
-                      status.equals("PvP-арена") ? NamedTextColor.RED :
-                      status.equals("Занятая территория") ? NamedTextColor.YELLOW : NamedTextColor.GRAY;
-                  online.sendActionBar(Component.text(status, color));
-              }
-          }, 0L, 10L);'''
-          if needle not in s: raise SystemExit('Could not locate scheduler insertion point')
-          s=s.replace(needle,repl)
-          needle='    private boolean canBuild(Player p,Location l){'
+          marker='        setupShop();'
+          add='''
+                  getServer().getScheduler().runTaskTimer(this, () -> {
+                      for (Player online : Bukkit.getOnlinePlayers()) {
+                          String status = territoryStatus(online);
+                          NamedTextColor color = status.equals("Зона спавна") || status.equals("Ваша территория") ? NamedTextColor.GREEN :
+                              status.equals("PvP-арена") ? NamedTextColor.RED :
+                              status.equals("Занятая территория") ? NamedTextColor.YELLOW : NamedTextColor.GRAY;
+                          online.sendActionBar(Component.text(status, color));
+                      }
+                  }, 0L, 10L);
+          '''
+          if marker not in s: raise SystemExit('Missing setupShop() hook')
+          s=s.replace(marker,marker+add,1)
+          marker='    private boolean canBuild(Player p,Location l){'
           helper='''    private String territoryStatus(Player p) {
               Location l=p.getLocation();
               if (insideConfiguredZone(l,"spawn")) return "Зона спавна";
@@ -73,15 +62,15 @@ jobs:
           }
 
           '''
-          if needle not in s: raise SystemExit('Could not locate region protection method')
-          s=s.replace(needle,helper+needle)
+          if marker not in s: raise SystemExit('Missing canBuild() hook')
+          s=s.replace(marker,helper+marker,1)
           p.write_text(s)
           PY
           sed -i 's/version = "1.4.0"/version = "1.5.0"/' build.gradle.kts
           sed -i "s/version: 1.4.0/version: 1.5.0/" src/main/resources/plugin.yml
-      - name: Build HellyCore only
+      - name: Build unified plugin
         run: gradle :build --no-daemon
-      - name: Upload single HellyCore JAR
+      - name: Upload single JAR
         uses: actions/upload-artifact@v4
         with:
           name: HellyCore-1.5.0-single
