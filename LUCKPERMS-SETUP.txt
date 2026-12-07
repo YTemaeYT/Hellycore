@@ -1,0 +1,65 @@
+# Выполнять в консоли сервера после установки LuckPerms.
+# Основные ранги
+lp creategroup player
+lp group default parent set player
+lp group player meta setprefix 10 "&7[Игрок] &f"
+lp creategroup plebey
+lp group plebey parent set player
+lp group plebey meta setprefix 20 "&a[Плебей] &f"
+lp creategroup legioner
+lp group legioner parent set plebey
+lp group legioner meta setprefix 30 "&2[Легионер] &f"
+lp creategroup centurion
+lp group centurion parent set legioner
+lp group centurion meta setprefix 40 "&e[Центурион] &f"
+lp creategroup tribun
+lp group tribun parent set centurion
+lp group tribun meta setprefix 50 "&6[Трибун] &f"
+lp creategroup pretor
+lp group pretor parent set tribun
+lp group pretor meta setprefix 60 "&c[Претор] &f"
+lp creategroup senator
+lp group senator parent set pretor
+lp group senator meta setprefix 70 "&d[Сенатор] &f"
+lp creategroup consul
+lp group consul parent set senator
+lp group consul meta setprefix 80 "&b[Консул] &f"
+lp creategroup imperator
+lp group imperator parent set consul
+lp group imperator meta setprefix 90 "&5[Император] &f"
+lp creategroup caesar
+lp group caesar parent set imperator
+lp group caesar meta setprefix 100 "&6[Цезарь] &f"
+lp creategroup astrisk
+lp group astrisk parent set caesar
+lp group astrisk meta setprefix 110 "&d&l[Астриск] &f"
+
+# Персонал сервера — отдельные группы, не наследуют донат-привилегии.
+lp creategroup helper
+lp group helper meta setprefix 200 "&a[Хелпер] &f"
+lp creategroup moderator
+lp group moderator meta setprefix 210 "&2[Модератор] &f"
+lp creategroup admin
+lp group admin meta setprefix 220 "&c[Админ] &f"
+lp creategroup owner
+lp group owner meta setprefix 230 "&4&l[Владелец] &f"
+
+
+# LuckPerms: ранги и персонал
+
+После установки LuckPerms скопируй команды из этого файла в консоль сервера по порядку.
+Они создадут цветные группы донатов и персонала. Для выдачи группы игроку:
+`lp user Ник parent set astrisk` (замени astrisk на нужную группу).
+
+Территории:
+- ActionBar обновляется постоянно, даже когда игрок стоит на месте.
+- Статусы: «Свободная территория», «Ваша территория», «Занятая территория», «Зона спавна», «PvP-арена».
+- `/land claim`, `/land abandon`, `/land trust Ник`, `/land untrust Ник`, `/land info`.
+- Для зоны: `/zone pos1`, `/zone pos2`, затем `/zone spawn set` или `/zone arena set`.
+
+Кейсы:
+- Посмотри на блок и выполни `/case set` (нужно право hellyterritories.admin).
+- ПКМ по блоку открывает меню, кнопка «ОТКРЫТЬ КЕЙС» запускает анимированное колесо над блоком.
+- Категории наград: аметисты, монеты, донат-кейс, косметика.
+- `/case remove` убирает кейс с выбранного блока.
+- Команда экономики по умолчанию: `eco give %player% %amount%`; при необходимости измени cases.economy-command в config.yml.
