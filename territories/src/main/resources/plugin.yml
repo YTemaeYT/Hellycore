@@ -1,9 +1,9 @@
 name: HellyTerritories
-version: 1.0.0
+version: 1.1.0
 main: ru.hellycore.territories.HellyTerritories
 api-version: '1.21'
 author: HellyTeam
-description: Territory claims, spawn safe zone, PvP arena and action bar status.
+description: Territory status, claims, spawn and arena zones, animated reward cases.
 commands:
   land:
     description: Claim and manage your territory
@@ -11,8 +11,31 @@ commands:
   zone:
     description: Configure spawn and PvP arena zones
     usage: /zone <pos1|pos2|spawn|arena|clear>
+  case:
+    description: Set and open reward cases
+    usage: /case <set|remove>
 permissions:
   hellyterritories.admin:
     default: op
   hellyterritories.claims.bypass:
     default: op
+  hellyterritories.limit.plebey:
+    default: false
+  hellyterritories.limit.legioner:
+    default: false
+  hellyterritories.limit.centurion:
+    default: false
+  hellyterritories.limit.tribun:
+    default: false
+  hellyterritories.limit.pretor:
+    default: false
+  hellyterritories.limit.senator:
+    default: false
+  hellyterritories.limit.consul:
+    default: false
+  hellyterritories.limit.imperator:
+    default: false
+  hellyterritories.limit.caesar:
+    default: false
+  hellyterritories.limit.astrisk:
+    default: false
