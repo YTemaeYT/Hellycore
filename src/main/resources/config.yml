@@ -6,7 +6,283 @@ regions:
   max-volume: 250000
 kits:
   cooldown-hours: 24
+  items:
+    player:
+    - STONE_PICKAXE:1
+    - STONE_AXE:1
+    - STONE_SHOVEL:1
+    - BREAD:16
+    - TORCH:16
+    - COOKED_BEEF:8
+    wanderer:
+    - IRON_PICKAXE:1
+    - IRON_AXE:1
+    - IRON_SHOVEL:1
+    - IRON_HELMET:1
+    - IRON_CHESTPLATE:1
+    - IRON_LEGGINGS:1
+    - IRON_BOOTS:1
+    - BREAD:24
+    - COOKED_BEEF:16
+    - GOLDEN_APPLE:2
+    recruit:
+    - IRON_PICKAXE:1
+    - IRON_AXE:1
+    - IRON_SHOVEL:1
+    - IRON_HELMET:1
+    - IRON_CHESTPLATE:1
+    - IRON_LEGGINGS:1
+    - IRON_BOOTS:1
+    - SHIELD:1
+    - BREAD:32
+    - COOKED_BEEF:24
+    - GOLDEN_APPLE:3
+    - TORCH:32
+    guard:
+    - DIAMOND_PICKAXE:1
+    - IRON_AXE:1
+    - IRON_SHOVEL:1
+    - DIAMOND_HELMET:1
+    - DIAMOND_CHESTPLATE:1
+    - DIAMOND_LEGGINGS:1
+    - DIAMOND_BOOTS:1
+    - SHIELD:1
+    - GOLDEN_APPLE:4
+    - COOKED_BEEF:32
+    - ENDER_PEARL:4
+    - OBSIDIAN:16
+    veteran:
+    - DIAMOND_PICKAXE:1
+    - DIAMOND_AXE:1
+    - DIAMOND_SHOVEL:1
+    - DIAMOND_HELMET:1
+    - DIAMOND_CHESTPLATE:1
+    - DIAMOND_LEGGINGS:1
+    - DIAMOND_BOOTS:1
+    - SHIELD:1
+    - GOLDEN_APPLE:6
+    - COOKED_BEEF:32
+    - ENDER_PEARL:8
+    - OBSIDIAN:24
+    - EXPERIENCE_BOTTLE:16
+    knight:
+    - DIAMOND_PICKAXE:1
+    - DIAMOND_AXE:1
+    - DIAMOND_SHOVEL:1
+    - DIAMOND_HELMET:1
+    - DIAMOND_CHESTPLATE:1
+    - DIAMOND_LEGGINGS:1
+    - DIAMOND_BOOTS:1
+    - SHIELD:1
+    - GOLDEN_APPLE:8
+    - COOKED_BEEF:48
+    - ENDER_PEARL:12
+    - OBSIDIAN:32
+    - EXPERIENCE_BOTTLE:24
+    - TOTEM_OF_UNDYING:1
+    paladin:
+    - DIAMOND_PICKAXE:1
+    - DIAMOND_AXE:1
+    - DIAMOND_SHOVEL:1
+    - DIAMOND_HELMET:1
+    - DIAMOND_CHESTPLATE:1
+    - DIAMOND_LEGGINGS:1
+    - DIAMOND_BOOTS:1
+    - SHIELD:1
+    - GOLDEN_APPLE:10
+    - COOKED_BEEF:48
+    - ENDER_PEARL:16
+    - OBSIDIAN:48
+    - EXPERIENCE_BOTTLE:32
+    - TOTEM_OF_UNDYING:1
+    - DIAMOND_BLOCK:2
+    champion:
+    - DIAMOND_PICKAXE:1
+    - DIAMOND_AXE:1
+    - DIAMOND_SHOVEL:1
+    - DIAMOND_HELMET:1
+    - DIAMOND_CHESTPLATE:1
+    - DIAMOND_LEGGINGS:1
+    - DIAMOND_BOOTS:1
+    - SHIELD:1
+    - GOLDEN_APPLE:12
+    - COOKED_BEEF:64
+    - ENDER_PEARL:16
+    - OBSIDIAN:48
+    - EXPERIENCE_BOTTLE:48
+    - TOTEM_OF_UNDYING:1
+    - DIAMOND_BLOCK:3
+    - NETHERITE_INGOT:1
+    warlord:
+    - DIAMOND_PICKAXE:1
+    - DIAMOND_AXE:1
+    - DIAMOND_SHOVEL:1
+    - DIAMOND_HELMET:1
+    - DIAMOND_CHESTPLATE:1
+    - DIAMOND_LEGGINGS:1
+    - DIAMOND_BOOTS:1
+    - SHIELD:1
+    - GOLDEN_APPLE:16
+    - COOKED_BEEF:64
+    - ENDER_PEARL:24
+    - OBSIDIAN:64
+    - EXPERIENCE_BOTTLE:64
+    - TOTEM_OF_UNDYING:2
+    - DIAMOND_BLOCK:4
+    - NETHERITE_INGOT:2
+    archon:
+    - DIAMOND_PICKAXE:1
+    - DIAMOND_AXE:1
+    - DIAMOND_SHOVEL:1
+    - DIAMOND_HELMET:1
+    - DIAMOND_CHESTPLATE:1
+    - DIAMOND_LEGGINGS:1
+    - DIAMOND_BOOTS:1
+    - SHIELD:1
+    - GOLDEN_APPLE:20
+    - COOKED_BEEF:64
+    - ENDER_PEARL:32
+    - OBSIDIAN:64
+    - EXPERIENCE_BOTTLE:64
+    - TOTEM_OF_UNDYING:2
+    - DIAMOND_BLOCK:6
+    - NETHERITE_INGOT:3
+    sovereign:
+    - DIAMOND_PICKAXE:1
+    - DIAMOND_AXE:1
+    - DIAMOND_SHOVEL:1
+    - DIAMOND_HELMET:1
+    - DIAMOND_CHESTPLATE:1
+    - DIAMOND_LEGGINGS:1
+    - DIAMOND_BOOTS:1
+    - SHIELD:1
+    - GOLDEN_APPLE:24
+    - COOKED_BEEF:64
+    - ENDER_PEARL:32
+    - OBSIDIAN:64
+    - EXPERIENCE_BOTTLE:64
+    - TOTEM_OF_UNDYING:3
+    - DIAMOND_BLOCK:8
+    - NETHERITE_INGOT:4
+    - ELYTRA:1
 players: {}
 warps: {}
+ranks:
+  player:
+    display: Игрок
+    claims: 1
+    claim-volume: 100000
+    homes: 1
+    warps: 0
+    salary-per-10-minutes: 0
+  wanderer:
+    display: Плебей
+    claims: 2
+    claim-volume: 125000
+    homes: 2
+    warps: 0
+    salary-per-10-minutes: 2000
+  recruit:
+    display: Легионер
+    claims: 5
+    claim-volume: 150000
+    homes: 5
+    warps: 0
+    salary-per-10-minutes: 3000
+  guard:
+    display: Центурион
+    claims: 10
+    claim-volume: 175000
+    homes: 10
+    warps: 0
+    salary-per-10-minutes: 4000
+  veteran:
+    display: Трибун
+    claims: 15
+    claim-volume: 200000
+    homes: 15
+    warps: 0
+    salary-per-10-minutes: 5000
+  knight:
+    display: Претор
+    claims: 20
+    claim-volume: 225000
+    homes: 20
+    warps: 0
+    salary-per-10-minutes: 6000
+  paladin:
+    display: Сенатор
+    claims: 25
+    claim-volume: 250000
+    homes: 25
+    warps: 0
+    salary-per-10-minutes: 7000
+  champion:
+    display: Консул
+    claims: 30
+    claim-volume: 275000
+    homes: 30
+    warps: 3
+    salary-per-10-minutes: 8000
+  warlord:
+    display: Император
+    claims: 35
+    claim-volume: 300000
+    homes: 35
+    warps: 4
+    salary-per-10-minutes: 9000
+  archon:
+    display: Цезарь
+    claims: 40
+    claim-volume: 325000
+    homes: 40
+    warps: 7
+    salary-per-10-minutes: 10000
+  sovereign:
+    display: Астриск
+    claims: 45
+    claim-volume: 350000
+    homes: 45
+    warps: 10
+    salary-per-10-minutes: 11000
 shop:
-  prices: {}
+  prices:
+    blocks:
+      COBBLESTONE: {buy: 2, sell: 0.5}
+      STONE: {buy: 3, sell: 0.8}
+      DIRT: {buy: 2, sell: 0.4}
+      OAK_LOG: {buy: 8, sell: 2}
+      GLASS: {buy: 5, sell: 1}
+      OBSIDIAN: {buy: 80, sell: 20}
+      SAND: {buy: 3, sell: 0.7}
+      BRICKS: {buy: 12, sell: 3}
+    ores:
+      COAL: {buy: 8, sell: 2}
+      IRON_INGOT: {buy: 35, sell: 8}
+      GOLD_INGOT: {buy: 60, sell: 14}
+      COPPER_INGOT: {buy: 15, sell: 3}
+      REDSTONE: {buy: 12, sell: 2}
+      LAPIS_LAZULI: {buy: 18, sell: 4}
+      DIAMOND: {buy: 450, sell: 100}
+      EMERALD: {buy: 250, sell: 55}
+    food:
+      BREAD: {buy: 8, sell: 2}
+      COOKED_BEEF: {buy: 15, sell: 4}
+      COOKED_PORKCHOP: {buy: 15, sell: 4}
+      GOLDEN_CARROT: {buy: 28, sell: 6}
+      GOLDEN_APPLE: {buy: 180, sell: 40}
+      PUMPKIN_PIE: {buy: 12, sell: 3}
+    farm:
+      WHEAT_SEEDS: {buy: 3, sell: 0.5}
+      CARROT: {buy: 5, sell: 1}
+      POTATO: {buy: 5, sell: 1}
+      SUGAR_CANE: {buy: 8, sell: 2}
+      BONE_MEAL: {buy: 10, sell: 2}
+      OAK_SAPLING: {buy: 8, sell: 2}
+    utility:
+      TORCH: {buy: 4, sell: 1}
+      ENDER_PEARL: {buy: 120, sell: 25}
+      ARROW: {buy: 5, sell: 1}
+      STRING: {buy: 12, sell: 2}
+      LEATHER: {buy: 18, sell: 4}
+      EXPERIENCE_BOTTLE: {buy: 45, sell: 8}
