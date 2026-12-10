@@ -73,6 +73,7 @@ jobs:
           import org.bukkit.block.Block;
           import org.bukkit.block.Sign;
           import org.bukkit.command.*;
+          import org.bukkit.entity.Player;
           import org.bukkit.plugin.java.JavaPlugin;
           import java.util.*;
           public final class SpawnBuilder implements CommandExecutor {
