@@ -72,7 +72,7 @@ jobs:
           p=Path('src/main/java/ru/hellycore/HellyCore.java')
           s=p.read_text()
           if 'new QuestSystem(this)' not in s:
-              s=s.replace('        setupShop();','        setupShop();\n        new QuestSystem(this);\n        new SpawnBuilder(this);\n        new ExpansionSystem(this);\n        new TerritoryStatus(this);',1)
+              s=s.replace('        setupShop();','        setupShop();\n        new QuestSystem(this);\n        new SpawnBuilder(this);\n        new ExpansionSystem(this);\n        new TerritoryStatus(this);\n        new ZoneSetup(this);',1)
           old='private boolean canBuild(Player p,Location l){Region r=regionAt(l);'
           new='private boolean canBuild(Player p,Location l){if(insideSpawnZone(l))return p.hasPermission("hellycore.admin");Region r=regionAt(l);'
           if old not in s: raise SystemExit('canBuild hook not found')
