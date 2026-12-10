@@ -35,7 +35,7 @@ public final class TerritoryStatus {
     private Status resolve(Player player) {
         Location location = player.getLocation();
         if (inZone(location, "spawn")) return new Status("✦ Зона спавна", NamedTextColor.GREEN);
-        if (inZone(location, "arena")) return new Status("⚔ PvP-арена", NamedTextColor.RED);
+        if (inZone(location, "arena")) return new Status("Зона испытаний", NamedTextColor.GOLD);
 
         if (regionAt != null) {
             try {
