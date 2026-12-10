@@ -42,6 +42,7 @@ commands:
   merchant: {description: Open the full dollar merchant}
   relics: {description: Open relics and special items}
   junkman: {description: Exchange resources for donation cases}
+  zone: {description: Configure spawn and PvP arena zones}
 permissions:
   hellycore.admin:
     description: Full HellyCore administration
