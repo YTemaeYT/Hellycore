@@ -19,70 +19,132 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Restore and upgrade HellyCore
+      - name: Restore HellyCore source
         run: |
           bash scripts/prepare-source.sh
+          mkdir -p src/main/java/ru/hellycore
+          cat > src/main/java/ru/hellycore/QuestSystem.java <<'JAVA'
+          package ru.hellycore;
+          import org.bukkit.*;
+          import org.bukkit.block.Block;
+          import org.bukkit.block.data.Ageable;
+          import org.bukkit.command.*;
+          import org.bukkit.entity.*;
+          import org.bukkit.event.*;
+          import org.bukkit.event.block.BlockBreakEvent;
+          import org.bukkit.event.entity.EntityDeathEvent;
+          import org.bukkit.event.inventory.InventoryClickEvent;
+          import org.bukkit.event.player.PlayerJoinEvent;
+          import org.bukkit.inventory.*;
+          import org.bukkit.inventory.meta.ItemMeta;
+          import org.bukkit.plugin.java.JavaPlugin;
+          import java.time.LocalDate;
+          import java.time.temporal.WeekFields;
+          import java.util.*;
+          public final class QuestSystem implements Listener, CommandExecutor {
+              private final JavaPlugin plugin;
+              private record Quest(String id,String title,String description,int target,int money,int gems,boolean weekly,Material icon) {}
+              private static final List<Quest> QUESTS=List.of(
+                  new Quest("stone","Каменщик","Добудь 64 камня",64,1200,3,false,Material.STONE),
+                  new Quest("zombie","Охотник на зомби","Победи 5 зомби",5,1600,4,false,Material.ZOMBIE_HEAD),
+                  new Quest("wheat","Фермер","Собери 32 зрелой пшеницы",32,1400,3,false,Material.WHEAT),
+                  new Quest("deep","Глубинный шахтёр","Добудь 256 глубинного сланца",256,8000,20,true,Material.DEEPSLATE),
+                  new Quest("skeleton","Защитник","Победи 25 скелетов",25,9000,22,true,Material.SKELETON_SKULL),
+                  new Quest("diamond","Алмазная лихорадка","Добудь 10 алмазной руды",10,12000,30,true,Material.DIAMOND_ORE)
+              );
+              private static final class Holder implements InventoryHolder { Inventory inv; public Inventory getInventory(){return inv;} }
+              public QuestSystem(JavaPlugin plugin){this.plugin=plugin;plugin.getServer().getPluginManager().registerEvents(this,plugin);if(plugin.getCommand("quests")!=null)plugin.getCommand("quests").setExecutor(this);}
+              private String period(Quest q){if(!q.weekly)return LocalDate.now().toString();var d=LocalDate.now();var w=WeekFields.ISO;return d.get(w.weekBasedYear())+"-W"+d.get(w.weekOfWeekBasedYear());}
+              private String path(Player p,Quest q){return "players."+p.getUniqueId()+".quests."+ (q.weekly?"weekly.":"daily.")+period(q)+"."+q.id;}
+              private int progress(Player p,Quest q){return plugin.getConfig().getInt(path(p,q)+".progress",0);}
+              private void advance(Player p,String id,int amount){for(Quest q:QUESTS){if(!q.id.equals(id))continue;String base=path(p,q);int old=plugin.getConfig().getInt(base+".progress",0);if(old>=q.target)return;int now=Math.min(q.target,old+amount);plugin.getConfig().set(base+".progress",now);if(now>=q.target&&!plugin.getConfig().getBoolean(base+".paid",false)){plugin.getConfig().set(base+".paid",true);String moneyPath="players."+p.getUniqueId()+".balance";plugin.getConfig().set(moneyPath,plugin.getConfig().getDouble(moneyPath,plugin.getConfig().getDouble("settings.start-balance",100))+q.money);Map<Integer,ItemStack> extra=p.getInventory().addItem(new ItemStack(Material.AMETHYST_SHARD,q.gems));for(ItemStack it:extra.values())p.getWorld().dropItemNaturally(p.getLocation(),it);p.sendMessage("§8[§dКвесты§8] §aЗадание выполнено: §f"+q.title+" §7| +"+q.money+"$ и +"+q.gems+" аметистов");}plugin.saveConfig();return;}}
+              @EventHandler public void onBreak(BlockBreakEvent e){Material m=e.getBlock().getType();if(m==Material.STONE||m==Material.COBBLESTONE)advance(e.getPlayer(),"stone",1);if(m==Material.DEEPSLATE||m==Material.COBBLED_DEEPSLATE)advance(e.getPlayer(),"deep",1);if(m==Material.DIAMOND_ORE||m==Material.DEEPSLATE_DIAMOND_ORE)advance(e.getPlayer(),"diamond",1);if(m==Material.WHEAT&&e.getBlock().getBlockData() instanceof Ageable a&&a.getAge()>=a.getMaximumAge())advance(e.getPlayer(),"wheat",1);}
+              @EventHandler public void onKill(EntityDeathEvent e){Player p=e.getEntity().getKiller();if(p==null)return;if(e.getEntityType()==EntityType.ZOMBIE)advance(p,"zombie",1);if(e.getEntityType()==EntityType.SKELETON)advance(p,"skeleton",1);}
+              @EventHandler public void onJoin(PlayerJoinEvent e){e.getPlayer().sendMessage("§8[§dКвесты§8] §7Новые задания ждут тебя: §f/quests");}
+              private ItemStack item(Quest q,Player p){int n=progress(p,q);String state=n>=q.target?"§aВЫПОЛНЕНО":"§eВ ПРОЦЕССЕ";ItemStack it=new ItemStack(q.icon);ItemMeta meta=it.getItemMeta();meta.setDisplayName((q.weekly?"§d":"§b")+q.title);meta.setLore(List.of("§7"+q.description,"","§fПрогресс: §e"+n+"§7/§f"+q.target,"§fНаграда: §a"+q.money+"$ §7и §d"+q.gems+" аметистов","",state));it.setItemMeta(meta);return it;}
+              private void open(Player p){Holder h=new Holder();h.inv=Bukkit.createInventory(h,54,"§8ЗАДАНИЯ §7• §dHellyCore");ItemStack pane=new ItemStack(Material.BLACK_STAINED_GLASS_PANE);ItemMeta pm=pane.getItemMeta();pm.setDisplayName("§8 ");pane.setItemMeta(pm);for(int i=0;i<54;i++)if(i<9||i>=45||i%9==0||i%9==8)h.inv.setItem(i,pane);h.inv.setItem(4,new ItemStack(Material.WRITABLE_BOOK));int[] slots={20,22,24,29,31,33};for(int i=0;i<QUESTS.size();i++)h.inv.setItem(slots[i],item(QUESTS.get(i),p));ItemStack info=new ItemStack(Material.CLOCK);ItemMeta im=info.getItemMeta();im.setDisplayName("§eОбновление заданий");im.setLore(List.of("§7Ежедневные — каждый новый день","§7Еженедельные — каждый понедельник","§7Награда начисляется автоматически"));info.setItemMeta(im);h.inv.setItem(40,info);p.openInventory(h.inv);}
+              @Override public boolean onCommand(CommandSender s,Command c,String label,String[] args){if(!(s instanceof Player p)){s.sendMessage("Только для игрока.");return true;}open(p);return true;}
+              @EventHandler public void onClick(InventoryClickEvent e){if(e.getView().getTopInventory().getHolder() instanceof Holder)e.setCancelled(true);}
+          }
+          JAVA
+          cat > src/main/java/ru/hellycore/SpawnBuilder.java <<'JAVA'
+          package ru.hellycore;
+          import org.bukkit.*;
+          import org.bukkit.block.Block;
+          import org.bukkit.block.Sign;
+          import org.bukkit.command.*;
+          import org.bukkit.plugin.java.JavaPlugin;
+          import java.util.*;
+          public final class SpawnBuilder implements CommandExecutor {
+              private final JavaPlugin plugin;
+              public SpawnBuilder(JavaPlugin plugin){this.plugin=plugin;if(plugin.getCommand("spawnbuild")!=null)plugin.getCommand("spawnbuild").setExecutor(this);}
+              private void put(World w,int x,int y,int z,Material m){w.getBlockAt(x,y,z).setType(m,false);}
+              private void disk(World w,int cx,int y,int cz,int r,Material m){for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++)if(x*x+z*z<=r*r)put(w,cx+x,y,cz+z,m);}
+              private void line(World w,int x1,int z1,int x2,int z2,int y,Material m){int dx=Integer.compare(x2,x1),dz=Integer.compare(z2,z1);int x=x1,z=z1;while(true){for(int ox=-1;ox<=1;ox++)for(int oz=-1;oz<=1;oz++)put(w,x+ox,y,z+oz,m);if(x==x2&&z==z2)break;if(x!=x2)x+=dx;if(z!=z2)z+=dz;}}
+              private void pillar(World w,int x,int y,int z,int h){for(int yy=0;yy<h;yy++){put(w,x,y+yy,z,Material.QUARTZ_PILLAR);if(yy%4==0){put(w,x+1,y+yy,z,Material.QUARTZ_BLOCK);put(w,x,y+yy,z+1,Material.QUARTZ_BLOCK);put(w,x+1,y+yy,z+1,Material.QUARTZ_BLOCK);}}}
+              private void sign(World w,int x,int y,int z,String a,String b){Block b0=w.getBlockAt(x,y,z);b0.setType(Material.OAK_SIGN,false);if(b0.getState() instanceof Sign s){s.setLine(0,"§6§l"+a);s.setLine(1,"§f"+b);s.setLine(2,"§7HellyCore");s.update(true,false);}}
+              private void kiosk(World w,int x,int y,int z,String title,String cmd,Material roof){for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++)put(w,x+dx,y,z+dz,Material.STONE_BRICKS);for(int dx:new int[]{-3,3})for(int dz:new int[]{-3,3})for(int h=1;h<=4;h++)put(w,x+dx,y+h,z+dz,Material.SPRUCE_LOG);for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++)put(w,x+dx,y+5,z+dz,roof);put(w,x,y+1,z+2,Material.BARREL);sign(w,x,y+2,z+2,title,cmd);}
+              private void tree(World w,int x,int y,int z){for(int h=0;h<5;h++)put(w,x,y+h,z,Material.SPRUCE_LOG);for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int dy=3;dy<=6;dy++)if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-4)<=5)put(w,x+dx,y+dy,z+dz,Material.OAK_LEAVES);}
+              private void build(Player p){World w=p.getWorld();int cx=p.getLocation().getBlockX(),cz=p.getLocation().getBlockZ(),y=p.getLocation().getBlockY()-1;
+                  disk(w,cx,y,cz,25,Material.STONE_BRICKS);disk(w,cx,y+1,cz,23,Material.POLISHED_ANDESITE);disk(w,cx,y+1,cz,19,Material.SMOOTH_STONE);
+                  for(int r=20;r<=23;r++)for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++)if(Math.abs(x*x+z*z-r*r)<=r)put(w,cx+x,y+1,cz+z,Material.QUARTZ_BLOCK);
+                  line(w,cx,cz,cx,cz-23,y+2,Material.SMOOTH_QUARTZ);line(w,cx,cz,cx,cz+23,y+2,Material.SMOOTH_QUARTZ);line(w,cx,cz,cx-23,cz,y+2,Material.SMOOTH_QUARTZ);line(w,cx,cz,cx+23,cz,y+2,Material.SMOOTH_QUARTZ);
+                  // Grand central fountain
+                  disk(w,cx,y+2,cz,6,Material.PRISMARINE_BRICKS);disk(w,cx,y+2,cz,4,Material.WATER);disk(w,cx,y+3,cz,2,Material.QUARTZ_BLOCK);for(int h=0;h<6;h++)put(w,cx,y+3+h,cz,Material.QUARTZ_PILLAR);put(w,cx,y+8,cz,Material.SEA_LANTERN);
+                  for(int[] d:new int[][]{{-15,-15},{15,-15},{-15,15},{15,15}}){pillar(w,cx+d[0],y+2,cz+d[1],9);put(w,cx+d[0],y+10,cz+d[1],Material.SEA_LANTERN);}
+                  // Four service buildings around the square
+                  kiosk(w,cx-14,y+2,cz+2,"КВЕСТЫ","/quests",Material.PURPUR_BLOCK);
+                  kiosk(w,cx+14,y+2,cz+2,"МАГАЗИН","/shop",Material.GOLD_BLOCK);
+                  kiosk(w,cx-14,y+2,cz-13,"ДОНАТ","/don",Material.PURPLE_GLAZED_TERRACOTTA);
+                  kiosk(w,cx+14,y+2,cz-13,"АРЕНА","/warp arena",Material.RED_NETHER_BRICKS);
+                  // Olympian temple at the north end
+                  for(int dx=-7;dx<=7;dx++)for(int dz=-3;dz<=3;dz++)put(w,cx+dx,y+2,cz-20+dz,Material.QUARTZ_BRICKS);
+                  for(int dx:new int[]{-6,-3,0,3,6})pillar(w,cx+dx,y+3,cz-21,6);
+                  for(int dx=-8;dx<=8;dx++)for(int dz=-4;dz<=4;dz++)if(Math.abs(dx)+Math.abs(dz)<=11)put(w,cx+dx,y+9,cz-20+dz,Material.QUARTZ_BLOCK);
+                  for(int x:new int[]{-22,22})for(int z:new int[]{-22,22})tree(w,cx+x,y+2,cz+z);
+                  // Lighting and boundary
+                  for(int x=-23;x<=23;x+=4)for(int z:new int[]{-23,23}){put(w,cx+x,y+2,cz+z,Material.CUT_COPPER);put(w,cx+x,y+3,cz+z,Material.LANTERN);}
+                  for(int z=-19;z<=19;z+=4)for(int x:new int[]{-23,23}){put(w,cx+x,y+2,cz+z,Material.CUT_COPPER);put(w,cx+x,y+3,cz+z,Material.LANTERN);}
+                  Location spawn=new Location(w,cx+0.5,y+2,cz+8.5,0,0);w.setSpawnLocation(spawn);
+                  plugin.getConfig().set("spawn.world",w.getName());plugin.getConfig().set("spawn.x",spawn.getX());plugin.getConfig().set("spawn.y",spawn.getY());plugin.getConfig().set("spawn.z",spawn.getZ());plugin.getConfig().set("spawn.yaw",spawn.getYaw());plugin.getConfig().set("spawn.pitch",spawn.getPitch());
+                  String q="zones.spawn.";plugin.getConfig().set(q+"world",w.getName());plugin.getConfig().set(q+"x1",cx-27);plugin.getConfig().set(q+"x2",cx+27);plugin.getConfig().set(q+"y1",w.getMinHeight());plugin.getConfig().set(q+"y2",w.getMaxHeight());plugin.getConfig().set(q+"z1",cz-27);plugin.getConfig().set(q+"z2",cz+27);plugin.saveConfig();
+                  p.teleport(spawn);p.sendMessage("§8[§dHellyCore§8] §aСпавн Олимпа построен! §7Площадь, фонтан, храм, 4 павильона и освещение.");
+              }
+              @Override public boolean onCommand(CommandSender s,Command c,String label,String[] args){if(!(s instanceof Player p)){s.sendMessage("Команду выполняет игрок.");return true;}if(!p.hasPermission("hellycore.admin")){p.sendMessage("Недостаточно прав.");return true;}if(args.length>0&&!args[0].equalsIgnoreCase("confirm")){p.sendMessage("§eКоманда создаст площадь 55×55 блоков вокруг тебя и частично заменит блоки на площадке. Освободи ровное место и выполни /spawnbuild confirm");return true;}if(args.length==0){p.sendMessage("§eОсвободи ровное место 55×55 блоков и выполни /spawnbuild confirm");return true;}build(p);return true;}
+          }
+          JAVA
           python3 - <<'PY'
           from pathlib import Path
           p=Path('src/main/java/ru/hellycore/HellyCore.java')
           s=p.read_text()
-          s=s.replace('{"Игрок","Плебей","Легионер","Центурион","Трибун","Претор","Сенатор","Консул","Император","Цезарь","Астриск"}','{"Игрок","Плебей","Легионер","Центурион","Трибун","Претор","Сенатор","Консул","Диктатор","Цезарь","Император"}')
-          s=s.replace('case "shop" -> { if(sender instanceof Player p) openShop(p, "root"); else return playerOnly(sender); return true; }','case "shop" -> { if(sender instanceof Player p) openGemShop(p, "root"); else return playerOnly(sender); return true; }\n            case "merchant" -> { if(sender instanceof Player p) openShop(p, "root"); else return playerOnly(sender); return true; }\n            case "artifact" -> { return artifact(sender,args); }\n            case "zone" -> { return zone(sender,args); }')
-          old='private boolean eco(CommandSender s,String[] a){if(!s.hasPermission("hellycore.admin"))return deny(s);if(a.length!=3){msg(s,"/eco <give|take|set> <игрок> <сумма>");return true;}OfflinePlayer t=Bukkit.getOfflinePlayer(a[1]);double n=amount(a[2]);if(!t.hasPlayedBefore()||n<0||!Double.isFinite(n)){msg(s,"Игрок не найден или сумма неверна.");return true;}String k=playerKey(t.getUniqueId())+".balance";switch(a[0].toLowerCase(Locale.ROOT)){case "give"->changeBalance(t.getUniqueId(),n);case "take"->changeBalance(t.getUniqueId(),-n);case "set"->getConfig().set(k,n);default->{msg(s,"Действия: give, take, set");return true;}}saveConfig();msg(s,"Баланс обновлён.");return true;}'
-          new='''private boolean eco(CommandSender s,String[] a){if(!s.hasPermission("hellycore.admin"))return deny(s);if(a.length<2)return usage(s,"/eco <give|take|set|reset> <игрок> [сумма]");OfflinePlayer t=Bukkit.getOfflinePlayer(a[1]);if(!t.hasPlayedBefore()&&t.getPlayer()==null)return usage(s,"Игрок не найден.");String k=playerKey(t.getUniqueId())+".balance";if(a[0].equalsIgnoreCase("reset")){getConfig().set(k,getConfig().getDouble("settings.start-balance",100));saveConfig();msg(s,"Баланс сброшен.");return true;}if(a.length!=3)return usage(s,"/eco <give|take|set> <игрок> <сумма>");double n=amount(a[2]);if(n<0||!Double.isFinite(n))return usage(s,"Неверная сумма.");switch(a[0].toLowerCase(Locale.ROOT)){case "give"->changeBalance(t.getUniqueId(),n);case "take"->changeBalance(t.getUniqueId(),-n);case "set"->getConfig().set(k,n);default->{return usage(s,"give, take, set, reset");}}saveConfig();msg(s,"Баланс обновлён.");return true;}'''
-          if old not in s: raise SystemExit('eco method not found')
-          s=s.replace(old,new)
-          a=s.index('    private boolean gems(CommandSender s,String[] a) {')
-          b=s.index('\n    private boolean caseKey',a)
-          gems='''    private int gemCount(Player p){return p.getInventory().all(Material.AMETHYST_SHARD).values().stream().mapToInt(ItemStack::getAmount).sum();}
-          private boolean removeGems(Player p,int n){if(n<1||gemCount(p)<n)return false;int left=n;for(int i=0;i<p.getInventory().getSize()&&left>0;i++){ItemStack it=p.getInventory().getItem(i);if(it!=null&&it.getType()==Material.AMETHYST_SHARD){int take=Math.min(left,it.getAmount());if(take==it.getAmount())p.getInventory().setItem(i,null);else it.setAmount(it.getAmount()-take);left-=take;}}return left==0;}
-          private void giveGems(Player p,int n){Map<Integer,ItemStack> extra=p.getInventory().addItem(new ItemStack(Material.AMETHYST_SHARD,n));for(ItemStack it:extra.values())p.getWorld().dropItemNaturally(p.getLocation(),it);}
-          private boolean gems(CommandSender s,String[] a){if(a.length==0&&s instanceof Player p){msg(p,"Аметисты: §d"+gemCount(p)+" ✦");return true;}if(a.length==3&&a[0].equalsIgnoreCase("give")&&s.hasPermission("hellycore.admin")){Player t=Bukkit.getPlayerExact(a[1]);int n;try{n=Integer.parseInt(a[2]);}catch(Exception ex){n=0;}if(t==null||n<1||n>2304)return usage(s,"/gems give <игрок> <1-2304>");giveGems(t,n);msg(s,"Выдано аметистов: "+n);return true;}if(a.length==3&&a[0].equalsIgnoreCase("pay")&&s instanceof Player p){Player t=Bukkit.getPlayerExact(a[1]);int n;try{n=Integer.parseInt(a[2]);}catch(Exception ex){n=0;}if(t==null||t==p||!removeGems(p,n))return usage(s,"Не хватает аметистов или игрок не найден.");giveGems(t,n);msg(p,"Переведено "+n+" аметистов.");msg(t,"Получено "+n+" аметистов от "+p.getName());return true;}return usage(s,"/gems | /gems pay <игрок> <кол-во> | /gems give <игрок> <кол-во>");}
+          if 'new QuestSystem(this)' not in s:
+              s=s.replace('        setupShop();','        setupShop();\n        new QuestSystem(this);\n        new SpawnBuilder(this);',1)
+          old='private boolean canBuild(Player p,Location l){Region r=regionAt(l);'
+          new='private boolean canBuild(Player p,Location l){if(insideSpawnZone(l))return p.hasPermission("hellycore.admin");Region r=regionAt(l);'
+          if old not in s: raise SystemExit('canBuild hook not found')
+          s=s.replace(old,new,1)
+          marker='    private Region regionAt(Location l){'
+          helper='''    private boolean insideSpawnZone(Location l){String q="zones.spawn.";if(l.getWorld()==null||!getConfig().contains(q+"world")||!l.getWorld().getName().equals(getConfig().getString(q+"world")))return false;return l.getBlockX()>=getConfig().getInt(q+"x1")&&l.getBlockX()<=getConfig().getInt(q+"x2")&&l.getBlockY()>=getConfig().getInt(q+"y1")&&l.getBlockY()<=getConfig().getInt(q+"y2")&&l.getBlockZ()>=getConfig().getInt(q+"z1")&&l.getBlockZ()<=getConfig().getInt(q+"z2");}
           '''
-          s=s[:a]+gems+s[b:]
-          s=s.replace('if(bits[0].equalsIgnoreCase("GEMS")){String path=playerKey(p.getUniqueId())+".gems";getConfig().set(path,getConfig().getLong(path)+amount);saveConfig();msg(p,"§dВыпало "+amount+" донат-валюты!");}','if(bits[0].equalsIgnoreCase("GEMS")){giveGems(p,amount);msg(p,"§dВыпало "+amount+" аметистов!");}')
-          s=s.replace('String gp=playerKey(p.getUniqueId())+".gems";long gems=getConfig().getLong(gp,0);if(gems<price){msg(p,"Не хватает донат-валюты. Нужно §d"+price+" ✦");return;}getConfig().set(gp,gems-price);getConfig().set(playerKey(p.getUniqueId())+".rank",RANKS[idx]);saveConfig();','if(gemCount(p)<price){msg(p,"Не хватает аметистов. Нужно §d"+price+" ✦");return;}removeGems(p,(int)price);getConfig().set(playerKey(p.getUniqueId())+".rank",RANKS[idx]);saveConfig();')
-          mark='    private void openDonMenu(Player p) {'
-          menu='''    private void openGemShop(Player p,String category){if(category.equals("root")){Inventory inv=createMenu(p,"gem-root","§5МАГАЗИН ЗА АМЕТИСТЫ",45,null);frame(inv);inv.setItem(10,menuItem(Material.DIAMOND,"§bРуды"));inv.setItem(12,menuItem(Material.NETHERITE_INGOT,"§5Редкие ресурсы"));inv.setItem(14,menuItem(Material.GOLDEN_APPLE,"§6Еда"));inv.setItem(16,menuItem(Material.TOTEM_OF_UNDYING,"§dАртефакты"));inv.setItem(31,menuItem(Material.AMETHYST_SHARD,"§dБаланс: "+gemCount(p)+" ✦"));inv.setItem(40,menuItem(Material.ARROW,"§cНазад"));p.openInventory(inv);return;}if(category.equals("artifacts")){Inventory inv=createMenu(p,"gem-artifacts","§5АРТЕФАКТЫ",27,null);frame(inv);inv.setItem(11,menuItem(Material.NETHERITE_SWORD,"§cКлинок Олимпа","§7Цена: 500 ✦"));inv.setItem(13,menuItem(Material.TOTEM_OF_UNDYING,"§dКомбо-тотем","§7Цена: 350 ✦"));inv.setItem(15,menuItem(Material.TOTEM_OF_UNDYING,"§aТотем исцеления","§7Цена: 200 ✦"));inv.setItem(22,menuItem(Material.ARROW,"§cНазад"));p.openInventory(inv);return;}List<ShopEntry> es=shop.get(category);if(es==null){openGemShop(p,"root");return;}Inventory inv=createMenu(p,"gem-items","§5ПОКУПКА ЗА АМЕТИСТЫ",54,category);frame(inv);int slot=10;for(ShopEntry e:es){int cost=Math.max(1,(int)Math.ceil(e.buy()/10));inv.setItem(slot,menuItem(e.material(),"§f"+e.label(),"§dЦена: "+cost+" ✦ за штуку","§eЛКМ: купить 1","§eShift+ЛКМ: купить 16"));slot++;if(slot%9==8)slot+=2;}inv.setItem(45,menuItem(Material.ARROW,"§cНазад"));inv.setItem(49,menuItem(Material.AMETHYST_SHARD,"§dБаланс: "+gemCount(p)+" ✦"));p.openInventory(inv);}
-          private ItemStack specialItem(String id){ItemStack it=new ItemStack(id.equals("sword")?Material.NETHERITE_SWORD:Material.TOTEM_OF_UNDYING);ItemMeta m=it.getItemMeta();if(id.equals("sword")){m.setDisplayName("§c§lКлинок Олимпа");m.setLore(List.of("§7Легендарное оружие HellyCore"));m.addEnchant(org.bukkit.enchantments.Enchantment.SHARPNESS,7,true);m.addEnchant(org.bukkit.enchantments.Enchantment.FIRE_ASPECT,2,true);m.addEnchant(org.bukkit.enchantments.Enchantment.LOOTING,3,true);}else if(id.equals("combo")){m.setDisplayName("§d§lКомбо-тотем");m.setLore(List.of("§7Автоматическое спасение, лечение и поглощение"));}else{m.setDisplayName("§a§lТотем исцеления");m.setLore(List.of("§7Автоматическое спасение и лечение"));}it.setItemMeta(m);return it;}
-          private boolean artifact(CommandSender s,String[] a){if(!s.hasPermission("hellycore.admin"))return deny(s);if(a.length!=3||!a[0].equalsIgnoreCase("give"))return usage(s,"/artifact give <игрок> <sword|combo|heal>");Player t=Bukkit.getPlayerExact(a[1]);if(t==null||!List.of("sword","combo","heal").contains(a[2].toLowerCase(Locale.ROOT)))return usage(s,"Неверный игрок или артефакт.");t.getInventory().addItem(specialItem(a[2].toLowerCase(Locale.ROOT)));msg(s,"Артефакт выдан.");return true;}
-          private boolean zone(CommandSender s,String[] a){if(!s.hasPermission("hellycore.admin"))return deny(s);if(!(s instanceof Player p))return playerOnly(s);if(a.length==2&&a[0].equalsIgnoreCase("spawn")&&a[1].equalsIgnoreCase("set")){Location l=p.getLocation();String q="zones.spawn.";getConfig().set(q+"world",l.getWorld().getName());getConfig().set(q+"x1",l.getBlockX()-32);getConfig().set(q+"x2",l.getBlockX()+32);getConfig().set(q+"y1",l.getWorld().getMinHeight());getConfig().set(q+"y2",l.getWorld().getMaxHeight());getConfig().set(q+"z1",l.getBlockZ()-32);getConfig().set(q+"z2",l.getBlockZ()+32);saveConfig();msg(p,"Зона спавна установлена.");return true;}if(a.length==2&&a[0].equalsIgnoreCase("arena")&&a[1].equalsIgnoreCase("set")){Region r=selectionRegion(p);if(r==null)return usage(s,"Сначала /pos1 и /pos2.");String q="zones.arena.";getConfig().set(q+"world",r.world());getConfig().set(q+"x1",r.x1());getConfig().set(q+"x2",r.x2());getConfig().set(q+"y1",r.y1());getConfig().set(q+"y2",r.y2());getConfig().set(q+"z1",r.z1());getConfig().set(q+"z2",r.z2());saveConfig();msg(p,"PvP-арена сохранена.");return true;}return usage(s,"/zone spawn set | /zone arena set");}
-          private String territoryStatus(Player p){Location l=p.getLocation();for(String z:List.of("spawn","arena")){String q="zones."+z+".";if(getConfig().contains(q+"world")&&l.getWorld().getName().equals(getConfig().getString(q+"world"))&&l.getBlockX()>=getConfig().getInt(q+"x1")&&l.getBlockX()<=getConfig().getInt(q+"x2")&&l.getBlockY()>=getConfig().getInt(q+"y1")&&l.getBlockY()<=getConfig().getInt(q+"y2")&&l.getBlockZ()>=getConfig().getInt(q+"z1")&&l.getBlockZ()<=getConfig().getInt(q+"z2"))return z.equals("spawn")?"§eЗона спавна":"§cPvP-арена";}Region r=regionAt(l);return r==null?"§aСвободная территория":r.owner().equals(p.getUniqueId())?"§bВаша территория":"§cЗанятая территория";}
-          '''
-          if mark not in s: raise SystemExit('don menu hook missing')
-          s=s.replace(mark,menu+mark,1)
-          s=s.replace('case "shop-root" -> {String cat=', '''case "gem-root" -> {String cat=switch(slot){case 10->"ores";case 12->"utility";case 14->"food";case 16->"artifacts";case 40->"back";default->null;};if("back".equals(cat))openMainMenu(p);else if(cat!=null)openGemShop(p,cat);}
-              case "gem-artifacts" -> {if(slot==22){openGemShop(p,"root");return;}String id=slot==11?"sword":slot==13?"combo":slot==15?"heal":null;int cost=slot==11?500:slot==13?350:200;if(id!=null){if(!removeGems(p,cost)){msg(p,"Нужно "+cost+" аметистов.");return;}p.getInventory().addItem(specialItem(id));openGemShop(p,"artifacts");}}
-              case "gem-items" -> {if(slot==45){openGemShop(p,"root");return;}int ix=shopIndex(slot);List<ShopEntry> es=shop.get(h.category);if(es==null||ix<0||ix>=es.size())return;ShopEntry item=es.get(ix);int n=e.isShiftClick()?16:1;int cost=Math.max(1,(int)Math.ceil(item.buy()/10))*n;if(gemCount(p)<cost)return;ItemStack[] before=p.getInventory().getStorageContents();if(!p.getInventory().addItem(new ItemStack(item.material(),n)).isEmpty()){p.getInventory().setStorageContents(before);msg(p,"Недостаточно места.");return;}removeGems(p,cost);openGemShop(p,h.category);}
-              case "shop-root" -> {String cat=''')
-          s=s.replace('case 10->openShop(p,"root");','case 10->openGemShop(p,"root");')
-          s=s.replace('§7Покупка и продажа ресурсов','§7Магазин за аметисты')
-          s=s.replace('        setupShop();','''        setupShop();
-          getServer().getScheduler().runTaskTimer(this, () -> { for(Player online:Bukkit.getOnlinePlayers()) online.sendActionBar(territoryStatus(online)); }, 10L, 10L);''',1)
-          hook='    private void updatePlayerList(Player p){'
-          ev='''    @EventHandler public void onAutoTotem(org.bukkit.event.entity.EntityDamageEvent e){if(!(e.getEntity() instanceof Player p)||e.isCancelled()||p.getHealth()-e.getFinalDamage()>0)return;for(int i=0;i<p.getInventory().getSize();i++){ItemStack it=p.getInventory().getItem(i);if(it==null||it.getType()!=Material.TOTEM_OF_UNDYING||!it.hasItemMeta())continue;String n=it.getItemMeta().getDisplayName();if(!"§d§lКомбо-тотем".equals(n)&&!"§a§lТотем исцеления".equals(n))continue;if(it.getAmount()==1)p.getInventory().setItem(i,null);else it.setAmount(it.getAmount()-1);e.setCancelled(true);p.setHealth(Math.min(p.getMaxHealth(),n.contains("Комбо")?14:10));p.setFireTicks(0);p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.ABSORPTION,160,1));p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.REGENERATION,100,1));p.sendTitle("§d§lТОТЕМ СРАБОТАЛ","§7Ты спасён!",5,35,10);break;}}
-          '''
-          s=s.replace(hook,ev+hook,1)
-          s=s.replace('§f/menu §7— меню; §f/shop §7— магазин;','§f/menu §7— меню; §f/shop §7— за аметисты; §f/merchant §7— за деньги;')
+          s=s.replace(marker,helper+marker,1)
           p.write_text(s)
           PY
-      - name: Export upgraded source
-        run: mkdir -p audit && cp src/main/java/ru/hellycore/HellyCore.java audit/HellyCore.java
-      - name: Upload source audit
-        uses: actions/upload-artifact@v4
-        with:
-          name: HellyCore-source-audit
-          path: audit/HellyCore.java
-      - name: Set version
+      - name: Register commands and target Paper 1.21.4
         run: |
-          sed -i 's/version = "1.4.0"/version = "1.6.0"/' build.gradle.kts
-          sed -i "s/version: 1.4.0/version: 1.6.0/" src/main/resources/plugin.yml
-          sed -i '/  shop: /a\  merchant: {description: Buy items with money}\n  artifact: {description: Give legendary artifacts}\n  zone: {description: Configure spawn and PvP arena}' src/main/resources/plugin.yml
-      - name: Build unified plugin
+          sed -i 's/1.21.11-R0.1-SNAPSHOT/1.21.4-R0.1-SNAPSHOT/' build.gradle.kts
+          sed -i 's/version = "1.4.0"/version = "1.7.0"/' build.gradle.kts
+          sed -i "s/version: 1.4.0/version: 1.7.0/" src/main/resources/plugin.yml
+          cat >> src/main/resources/plugin.yml <<'YAML'
+            quests:
+              description: Open daily and weekly quests
+            spawnbuild:
+              description: Build the Olympian spawn plaza
+          YAML
+      - name: Build HellyCore
         run: gradle :build --no-daemon
       - name: Upload single JAR
         uses: actions/upload-artifact@v4
         with:
-          name: HellyCore-1.6.0-single
-          path: build/libs/HellyCore-1.6.0.jar
+          name: HellyCore-1.7.0-single
+          path: build/libs/HellyCore-1.7.0.jar
           if-no-files-found: error
