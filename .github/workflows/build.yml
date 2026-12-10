@@ -83,6 +83,9 @@ jobs:
           s=s.replace(marker,helper+marker,1)
           p.write_text(s)
           PY
+      - name: Inspect region implementation
+        run: |
+          grep -nE 'record Region|class Region|regionAt|canBuild|onMove|ActionBar|rg claim|claims' src/main/java/ru/hellycore/HellyCore.java | head -100
       - name: Register commands and target Paper 1.21.4
         run: |
           sed -i 's/1.21.11-R0.1-SNAPSHOT/1.21.4-R0.1-SNAPSHOT/' build.gradle.kts
