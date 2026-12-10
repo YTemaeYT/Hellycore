@@ -1,0 +1,90 @@
+name: Build HellyCore Full
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Restore and extend source
+        run: |
+          bash scripts/prepare-source.sh
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('src/main/java/ru/hellycore/HellyCore.java')
+          s=p.read_text()
+          if 'new ExtraSystems(this)' not in s:
+              s=s.replace('        setupShop();','        setupShop();\n        new ExtraSystems(this);',1)
+          p.write_text(s)
+          PY
+          cat > src/main/java/ru/hellycore/ExtraSystems.java <<'JAVA'
+          package ru.hellycore;
+          import org.bukkit.*;
+          import org.bukkit.attribute.Attribute;
+          import org.bukkit.enchantments.Enchantment;
+          import org.bukkit.entity.*;
+          import org.bukkit.event.*;
+          import org.bukkit.event.entity.EntityResurrectEvent;
+          import org.bukkit.event.inventory.InventoryClickEvent;
+          import org.bukkit.event.player.PlayerJoinEvent;
+          import org.bukkit.inventory.*;
+          import org.bukkit.inventory.meta.ItemMeta;
+          import org.bukkit.command.*;
+          import org.bukkit.plugin.java.JavaPlugin;
+          import java.util.*;
+          public final class ExtraSystems implements Listener, CommandExecutor {
+            private final JavaPlugin plugin;
+            private static final String TITLE="§8HellyCore • ";
+            private static final class Menu implements InventoryHolder {
+              final String type; Inventory inv;
+              Menu(String type){this.type=type;}
+              public Inventory getInventory(){return inv;}
+            }
+            public ExtraSystems(JavaPlugin p){plugin=p;p.getServer().getPluginManager().registerEvents(this,p);for(String c:List.of("merchant","relics"))if(p.getCommand(c)!=null)p.getCommand(c).setExecutor(this);}
+            private ItemStack item(Material m,String name,String... lore){ItemStack i=new ItemStack(m);ItemMeta x=i.getItemMeta();x.setDisplayName(name);x.setLore(Arrays.asList(lore));i.setItemMeta(x);return i;}
+            private String money(Player p){return "players."+p.getUniqueId()+".balance";}
+            private double balance(Player p){return plugin.getConfig().getDouble(money(p),plugin.getConfig().getDouble("settings.start-balance",100));}
+            private void openMerchant(Player p){Menu h=new Menu("merchant");h.inv=Bukkit.createInventory(h,54,TITLE+"Торговец");Material[] mats={Material.IRON_INGOT,Material.GOLD_INGOT,Material.DIAMOND,Material.EMERALD,Material.ENDER_PEARL,Material.GOLDEN_APPLE,Material.EXPERIENCE_BOTTLE,Material.OBSIDIAN,Material.ANVIL};int[] prices={250,500,1800,1200,900,2500,350,700,4000};for(int n=0;n<mats.length;n++)h.inv.setItem(10+n%3+((n/3)*9),item(mats[n],"§e"+pretty(mats[n]),"§7Цена: §a"+prices[n]+"$","§fНажми для покупки"));h.inv.setItem(49,item(Material.GOLD_INGOT,"§aТвой баланс","§f"+String.format(Locale.US,"%.2f",balance(p))+"$"));p.openInventory(h.inv);}
+            private String pretty(Material m){String s=m.name().toLowerCase(Locale.ROOT).replace('_',' ');return Character.toUpperCase(s.charAt(0))+s.substring(1);}
+            private void buy(Player p,ItemStack display){Material m=display.getType();int price=switch(m){case IRON_INGOT->250;case GOLD_INGOT->500;case DIAMOND->1800;case EMERALD->1200;case ENDER_PEARL->900;case GOLDEN_APPLE->2500;case EXPERIENCE_BOTTLE->350;case OBSIDIAN->700;case ANVIL->4000;default->-1;};if(price<0)return;if(balance(p)<price){p.sendMessage("§cНедостаточно долларов.");return;}plugin.getConfig().set(money(p),balance(p)-price);plugin.saveConfig();Map<Integer,ItemStack> rest=p.getInventory().addItem(new ItemStack(m,1));for(ItemStack it:rest.values())p.getWorld().dropItemNaturally(p.getLocation(),it);p.sendMessage("§aПокупка успешна: §f"+pretty(m)+" §7за §e"+price+"$");}
+            private void openRelics(Player p){Menu h=new Menu("relics");h.inv=Bukkit.createInventory(h,45,TITLE+"Артефакты");h.inv.setItem(11,relic("§d§lСердце Феникса",Material.TOTEM_OF_UNDYING,"phoenix","§7При спасении восстанавливает здоровье и насыщение."));h.inv.setItem(13,relic("§b§lЛедяное ядро",Material.HEART_OF_THE_SEA,"ice","§7При удержании даёт сопротивление и скорость."));h.inv.setItem(15,relic("§6§lГромовой осколок",Material.NETHER_STAR,"storm","§7При удержании усиливает атаки."));h.inv.setItem(22,relic("§5§lКомбо-тотем",Material.TOTEM_OF_UNDYING,"combo","§7Автоматически срабатывает из инвентаря."));h.inv.setItem(31,item(Material.BOOK,"§eКак получить","§7Артефакты выдаёт администратор:","§f/relics give <ник> <phoenix|ice|storm|combo>"));p.openInventory(h.inv);}
+            private ItemStack relic(String name,Material mat,String id,String lore){ItemStack i=item(mat,name,lore,"§8Артефакт: "+id);ItemMeta m=i.getItemMeta();m.setUnbreakable(true);i.setItemMeta(m);return i;}
+            private String relicId(ItemStack i){if(i==null||!i.hasItemMeta()||i.getItemMeta().getLore()==null)return "";for(String l:i.getItemMeta().getLore())if(l.startsWith("§8Артефакт: "))return l.substring("§8Артефакт: ".length());return "";}
+            private ItemStack legendary(String id){Material mat;String name;int ench;switch(id.toLowerCase(Locale.ROOT)){case "phoenix"->{mat=Material.TOTEM_OF_UNDYING;name="§d§lСердце Феникса";ench=1;}case "ice"->{mat=Material.HEART_OF_THE_SEA;name="§b§lЛедяное ядро";ench=1;}case "storm"->{mat=Material.NETHER_STAR;name="§6§lГромовой осколок";ench=1;}case "combo"->{mat=Material.TOTEM_OF_UNDYING;name="§5§lКомбо-тотем";ench=1;}case "sword"->{mat=Material.NETHERITE_SWORD;name="§c§lКлинок Олимпа";ench=7;}case "pickaxe"->{mat=Material.NETHERITE_PICKAXE;name="§6§lКирка титана";ench=6;}case "armor"->{mat=Material.NETHERITE_CHESTPLATE;name="§5§lДоспех бессмертного";ench=5;}default->{return null;}}
+              ItemStack i=item(mat,name,"§7Легендарный предмет HellyCore","§8Артефакт: "+id);ItemMeta m=i.getItemMeta();m.setUnbreakable(true);if(id.equals("sword")){m.addEnchant(Enchantment.SHARPNESS,ench,true);m.addEnchant(Enchantment.FIRE_ASPECT,3,true);m.addEnchant(Enchantment.LOOTING,5,true);}if(id.equals("pickaxe")){m.addEnchant(Enchantment.EFFICIENCY,ench,true);m.addEnchant(Enchantment.FORTUNE,4,true);m.addEnchant(Enchantment.UNBREAKING,5,true);}if(id.equals("armor")){m.addEnchant(Enchantment.PROTECTION,ench,true);m.addEnchant(Enchantment.THORNS,3,true);m.addEnchant(Enchantment.UNBREAKING,5,true);}i.setItemMeta(m);return i;}
+            @Override public boolean onCommand(CommandSender s,Command c,String label,String[] a){if(!(s instanceof Player p)){s.sendMessage("Только игрок.");return true;}if(c.getName().equalsIgnoreCase("merchant")){openMerchant(p);return true;}if(a.length==0){openRelics(p);return true;}if(!p.hasPermission("hellycore.admin")){p.sendMessage("§cНедостаточно прав.");return true;}if(a[0].equalsIgnoreCase("give")&&a.length>=3){Player target=Bukkit.getPlayerExact(a[1]);ItemStack i=legendary(a[2]);if(target==null||i==null){p.sendMessage("§cИспользуй: /relics give <ник> <phoenix|ice|storm|combo|sword|pickaxe|armor>");return true;}target.getInventory().addItem(i);p.sendMessage("§aПредмет выдан.");return true;}p.sendMessage("§e/relics — каталог; /relics give <ник> <id>");return true;}
+            @EventHandler public void click(InventoryClickEvent e){if(!(e.getWhoClicked() instanceof Player p)||!(e.getView().getTopInventory().getHolder() instanceof Menu h))return;e.setCancelled(true);ItemStack i=e.getCurrentItem();if(i==null)return;if(h.type.equals("merchant"))buy(p,i);}
+            @EventHandler public void resurrect(EntityResurrectEvent e){if(!(e.getEntity() instanceof Player p))return;ItemStack used=null;for(int slot=0;slot<p.getInventory().getSize();slot++){ItemStack i=p.getInventory().getItem(slot);String id=relicId(i);if(id.equals("combo")||id.equals("phoenix")){used=i;p.getInventory().setItem(slot,null);break;}}if(used!=null){Bukkit.getScheduler().runTask(plugin,()->{p.setHealth(Math.min(p.getAttribute(Attribute.MAX_HEALTH).getValue(),20));p.setFoodLevel(20);p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.REGENERATION,20*12,2));p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.ABSORPTION,20*8,2));});}}
+            @EventHandler public void join(PlayerJoinEvent e){Player p=e.getPlayer();if(p.getInventory().contains(Material.TOTEM_OF_UNDYING))return;}
+          }
+          JAVA
+      - name: Register commands and version
+        run: |
+          sed -i 's/version = "1.4.0"/version = "1.8.0"/' build.gradle.kts
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('src/main/resources/plugin.yml')
+          s=p.read_text()
+          s=s.replace('version: 1.4.0','version: 1.8.0')
+          if '  merchant:' not in s: s=s.replace('  shop: {description: Open the OlympMine shop}\n','  shop: {description: Open the OlympMine shop}\n  merchant: {description: Buy items for dollars}\n  quests: {description: Daily and weekly quests}\n  spawnbuild: {description: Build the spawn plaza}\n  relics: {description: Legendary artifacts and items}\n')
+          p.write_text(s)
+          PY
+      - name: Build HellyCore
+        run: gradle clean build --no-daemon
+      - name: Upload single JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: HellyCore-1.8.0
+          path: build/libs/HellyCore-1.8.0.jar
+          if-no-files-found: error
