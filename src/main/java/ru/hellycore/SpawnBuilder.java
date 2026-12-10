@@ -67,7 +67,7 @@ public final class SpawnBuilder implements CommandExecutor {
         }
         line(w,cx+22,cz+5,ax-43,az,y+2,Material.SMOOTH_QUARTZ);
         line(w,cx+22,cz+6,ax-43,az+1,y+2,Material.ORANGE_CONCRETE);
-        board(w,ax,y+6,az-38,"PVP ARENA","/warp arena");
+        board(w,ax,y+6,az-38,"ЗОНА ИСПЫТАНИЙ","Паркур без боя");
     }
     private void disk(World w,int cx,int y,int cz,int r,Material m){
         for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++)if(x*x+z*z<=r*r)put(w,cx+x,y,cz+z,m);
@@ -78,8 +78,8 @@ public final class SpawnBuilder implements CommandExecutor {
             if((x-kx)*(x-kx)+(z-kz)*(z-kz)<=28*28)put(w,x,y,z,Material.SMOOTH_QUARTZ);
         ring(w,kx,kz,y+1,28,24,Material.ORANGE_CONCRETE);
         ring(w,kx,kz,y+2,26,22,Material.QUARTZ_BLOCK);
-        for(int x=kx-20;x<=kx+20;x+=10)booth(w,x,y+1,kz,Material.ORANGE_CONCRETE,"КАЗИНО","/casino");
-        board(w,kx,y+5,kz-18,"CASINO","Игровая зона");
+        for(int x=kx-20;x<=kx+20;x+=10)booth(w,x,y+1,kz,Material.ORANGE_CONCRETE,"АРКАДА","/quests");
+        board(w,kx,y+5,kz-18,"АРКАДА","Мини-игры без ставок");
         line(w,cx-22,cz+5,kx+28,kz,y+1,Material.SMOOTH_QUARTZ);
     }
     private void build(Player p){
