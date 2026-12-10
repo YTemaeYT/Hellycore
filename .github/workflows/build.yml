@@ -86,6 +86,10 @@ jobs:
           if old_menu not in s: raise SystemExit('main menu routing hook not found')
           s=s.replace(old_menu,new_menu,1)
           s=s.replace('i==0?Material.IRON_PICKAXE:Material.DIAMOND_SWORD','i==0?Material.IRON_PICKAXE:Material.CHEST',1)
+          import re
+          s=re.sub(r'Material\.[A-Z0-9_]*_SWORD','Material.CHEST',s)
+          for restricted in ['BOW','CROSSBOW','TRIDENT','MACE','ARROW','SPECTRAL_ARROW','TIPPED_ARROW']:
+              s=s.replace('Material.'+restricted,'Material.CHEST')
           p.write_text(s)
           PY
       - name: Inspect case and rank implementation
