@@ -42,6 +42,7 @@ public final class TerritoryStatus {
                 Object region = regionAt.invoke(plugin, location);
                 if (region == null) return new Status("Свободная территория", NamedTextColor.GRAY);
                 Method ownerMethod = region.getClass().getDeclaredMethod("owner");
+                ownerMethod.setAccessible(true);
                 Object owner = ownerMethod.invoke(region);
                 if (Objects.equals(owner, player.getUniqueId()))
                     return new Status("Ваша территория", NamedTextColor.GREEN);
