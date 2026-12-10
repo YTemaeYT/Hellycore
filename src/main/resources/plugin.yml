@@ -39,6 +39,9 @@ commands:
   rank: {description: Manage player ranks}
   gems: {description: Check and transfer premium currency, aliases: [donatecoin]}
   case: {description: Open cases and manage case keys, aliases: [cases]}
+  merchant: {description: Open the full dollar merchant}
+  relics: {description: Open relics and special items}
+  junkman: {description: Exchange resources for donation cases}
 permissions:
   hellycore.admin:
     description: Full HellyCore administration
