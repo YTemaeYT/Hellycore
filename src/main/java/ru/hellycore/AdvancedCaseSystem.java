@@ -4,6 +4,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -21,7 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-public final class AdvancedCaseSystem implements Listener {
+public final class AdvancedCaseSystem implements Listener, CommandExecutor {
     private static final String TITLE = "§8КЕЙСЫ • HELLYCORE";
     private final JavaPlugin plugin;
     private final NamespacedKey keyType;
@@ -48,6 +50,7 @@ public final class AdvancedCaseSystem implements Listener {
         this.plugin = plugin;
         this.keyType = new NamespacedKey(plugin, "case_key_type");
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        if (plugin.getCommand("case") != null) plugin.getCommand("case").setExecutor(this);
     }
 
     private ItemStack icon(Material material, String name, List<String> lore) {
@@ -187,6 +190,12 @@ public final class AdvancedCaseSystem implements Listener {
         sender.sendMessage("§e/cases §7— открыть меню кейсов");
         sender.sendMessage("§e/case key give <игрок> <basic|donate|premium|legendary> <количество>");
         return true;
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        String raw = "case" + (args.length == 0 ? "" : " " + String.join(" ", args));
+        return handleCommand(sender, raw);
     }
 
     @EventHandler
