@@ -83,6 +83,9 @@ jobs:
           s=s.replace(marker,helper+marker,1)
           p.write_text(s)
           PY
+      - name: Inspect case and rank implementation
+        run: |
+          grep -nE 'case|Case|donate|rank|Rank|kit|Kit' src/main/java/ru/hellycore/HellyCore.java | head -180
       - name: Inspect region implementation
         run: |
           grep -nE 'record Region|class Region|regionAt|canBuild|onMove|ActionBar|rg claim|claims' src/main/java/ru/hellycore/HellyCore.java | head -100
