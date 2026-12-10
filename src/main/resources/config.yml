@@ -225,7 +225,7 @@ ranks:
     warps: 3
     salary-per-10-minutes: 8000
   warlord:
-    display: Император
+    display: Диктатор
     claims: 35
     claim-volume: 300000
     homes: 35
@@ -239,7 +239,7 @@ ranks:
     warps: 7
     salary-per-10-minutes: 10000
   sovereign:
-    display: Астриск
+    display: Император
     claims: 45
     claim-volume: 350000
     homes: 45
