@@ -134,12 +134,13 @@ jobs:
           sed -i 's/1.21.11-R0.1-SNAPSHOT/1.21.4-R0.1-SNAPSHOT/' build.gradle.kts
           sed -i 's/version = "1.4.0"/version = "1.7.0"/' build.gradle.kts
           sed -i "s/version: 1.4.0/version: 1.7.0/" src/main/resources/plugin.yml
-          cat >> src/main/resources/plugin.yml <<'YAML'
-            quests:
-              description: Open daily and weekly quests
-            spawnbuild:
-              description: Build the Olympian spawn plaza
-          YAML
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('src/main/resources/plugin.yml')
+          s=p.read_text()
+          s=s.replace('permissions:\\n','  quests: {description: Open daily and weekly quests}\\n  spawnbuild: {description: Build the Olympian spawn plaza}\\npermissions:\\n',1)
+          p.write_text(s)
+          PY
       - name: Build HellyCore
         run: gradle :build --no-daemon
       - name: Upload single JAR
