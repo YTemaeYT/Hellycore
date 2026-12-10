@@ -117,7 +117,7 @@ public final class SpawnBuilder implements CommandExecutor {
         // Cherry trees, hedges and perimeter lighting
         for(int dx:new int[]{-58,-43,-28,28,43,58})for(int dz:new int[]{-76,-25,38})sakura(w,cx+dx,y+1,cz+dz);
         for(int x=cx-32;x<=cx+32;x+=4)for(int z:new int[]{cz-37,cz+37}){
-            put(w,x,y+2,z,Material.QUARTZ_WALL);put(w,x,y+3,z,Material.LANTERN);
+            put(w,x,y+2,z,Material.QUARTZ_BLOCK);put(w,x,y+3,z,Material.LANTERN);
         }
         Location spawn=new Location(w,cx+0.5,y+3,cz+31.5,180,0);w.setSpawnLocation(spawn);
         plugin.getConfig().set("spawn.world",w.getName());plugin.getConfig().set("spawn.x",spawn.getX());plugin.getConfig().set("spawn.y",spawn.getY());plugin.getConfig().set("spawn.z",spawn.getZ());plugin.getConfig().set("spawn.yaw",spawn.getYaw());plugin.getConfig().set("spawn.pitch",spawn.getPitch());
