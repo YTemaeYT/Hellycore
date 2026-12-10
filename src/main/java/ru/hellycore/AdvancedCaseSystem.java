@@ -159,7 +159,7 @@ public final class AdvancedCaseSystem implements Listener {
             else sender.sendMessage("Эта команда доступна игроку.");
             return true;
         }
-        if (parts.length == 5 && parts[1].equalsIgnoreCase("key") && parts[2].equalsIgnoreCase("give")) {
+        if (parts.length == 6 && parts[1].equalsIgnoreCase("key") && parts[2].equalsIgnoreCase("give")) {
             if (!sender.hasPermission("hellycore.admin")) {
                 sender.sendMessage("§cНедостаточно прав.");
                 return true;
