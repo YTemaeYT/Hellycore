@@ -48,14 +48,14 @@ public final class ZoneSetup implements Listener, CommandExecutor {
 
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
     public void onPvp(EntityDamageByEntityEvent event) {
-        if (!(event.getDamager() instanceof Player attacker) || !(event.getEntity() instanceof Player victim)) return;
-        if (inside(attacker.getLocation(),"spawn") || inside(victim.getLocation(),"spawn")) {
-            event.setCancelled(true); attacker.sendMessage("§cНа спавне PvP выключено."); return;
-        }
-        if (plugin.getConfig().getBoolean("zones.pvp-only-in-arena",false)
-            && (!inside(attacker.getLocation(),"arena") || !inside(victim.getLocation(),"arena"))) {
-            event.setCancelled(true); attacker.sendMessage("§cPvP разрешено только на арене.");
-        }
+        if (!(event.getEntity() instanceof Player victim)) return;
+        Player attacker = null;
+        if (event.getDamager() instanceof Player player) attacker = player;
+        else if (event.getDamager() instanceof org.bukkit.entity.Projectile projectile
+            && projectile.getShooter() instanceof Player player) attacker = player;
+        if (attacker == null) return;
+        event.setCancelled(true);
+        attacker.sendMessage("§ePvP на сервере отключено. Зона испытаний предназначена для паркура.");
     }
 
     private boolean inside(Location l,String name) {
