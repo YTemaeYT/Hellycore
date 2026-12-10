@@ -92,7 +92,8 @@ jobs:
           from pathlib import Path
           p=Path('src/main/resources/plugin.yml')
           s=p.read_text()
-          s=s.replace('  case: {description: Open cases and manage case keys, aliases: [cases]}\n','  case: {description: Open cases and manage case keys, aliases: [cases]}\n  merchant: {description: Dollar-based merchant}\n  relics: {description: Legendary artifacts and relics}\n',1)
+          if '  merchant:' not in s:
+              s=s.replace('  case: {description: Open cases and manage case keys, aliases: [cases]}\\n','  case: {description: Open cases and manage case keys, aliases: [cases]}\\n  merchant: {description: Dollar-based merchant}\\n  relics: {description: Legendary artifacts and relics}\\n',1)
           s=s.replace('permissions:\n','  quests: {description: Open daily and weekly quests}\n  spawnbuild: {description: Build the Olympian spawn plaza}\npermissions:\n',1)
           p.write_text(s)
           PY
