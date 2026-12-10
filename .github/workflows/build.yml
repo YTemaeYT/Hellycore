@@ -67,53 +67,6 @@ jobs:
               @EventHandler public void onClick(InventoryClickEvent e){if(e.getView().getTopInventory().getHolder() instanceof Holder)e.setCancelled(true);}
           }
           JAVA
-          cat > src/main/java/ru/hellycore/SpawnBuilder.java <<'JAVA'
-          package ru.hellycore;
-          import org.bukkit.*;
-          import org.bukkit.block.Block;
-          import org.bukkit.block.Sign;
-          import org.bukkit.command.*;
-          import org.bukkit.entity.Player;
-          import org.bukkit.plugin.java.JavaPlugin;
-          import java.util.*;
-          public final class SpawnBuilder implements CommandExecutor {
-              private final JavaPlugin plugin;
-              public SpawnBuilder(JavaPlugin plugin){this.plugin=plugin;if(plugin.getCommand("spawnbuild")!=null)plugin.getCommand("spawnbuild").setExecutor(this);}
-              private void put(World w,int x,int y,int z,Material m){w.getBlockAt(x,y,z).setType(m,false);}
-              private void disk(World w,int cx,int y,int cz,int r,Material m){for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++)if(x*x+z*z<=r*r)put(w,cx+x,y,cz+z,m);}
-              private void line(World w,int x1,int z1,int x2,int z2,int y,Material m){int dx=Integer.compare(x2,x1),dz=Integer.compare(z2,z1);int x=x1,z=z1;while(true){for(int ox=-1;ox<=1;ox++)for(int oz=-1;oz<=1;oz++)put(w,x+ox,y,z+oz,m);if(x==x2&&z==z2)break;if(x!=x2)x+=dx;if(z!=z2)z+=dz;}}
-              private void pillar(World w,int x,int y,int z,int h){for(int yy=0;yy<h;yy++){put(w,x,y+yy,z,Material.QUARTZ_PILLAR);if(yy%4==0){put(w,x+1,y+yy,z,Material.QUARTZ_BLOCK);put(w,x,y+yy,z+1,Material.QUARTZ_BLOCK);put(w,x+1,y+yy,z+1,Material.QUARTZ_BLOCK);}}}
-              private void sign(World w,int x,int y,int z,String a,String b){Block b0=w.getBlockAt(x,y,z);b0.setType(Material.OAK_SIGN,false);if(b0.getState() instanceof Sign s){s.setLine(0,"§6§l"+a);s.setLine(1,"§f"+b);s.setLine(2,"§7HellyCore");s.update(true,false);}}
-              private void kiosk(World w,int x,int y,int z,String title,String cmd,Material roof){for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++)put(w,x+dx,y,z+dz,Material.STONE_BRICKS);for(int dx:new int[]{-3,3})for(int dz:new int[]{-3,3})for(int h=1;h<=4;h++)put(w,x+dx,y+h,z+dz,Material.SPRUCE_LOG);for(int dx=-3;dx<=3;dx++)for(int dz=-3;dz<=3;dz++)put(w,x+dx,y+5,z+dz,roof);put(w,x,y+1,z+2,Material.BARREL);sign(w,x,y+2,z+2,title,cmd);}
-              private void tree(World w,int x,int y,int z){for(int h=0;h<5;h++)put(w,x,y+h,z,Material.SPRUCE_LOG);for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int dy=3;dy<=6;dy++)if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-4)<=5)put(w,x+dx,y+dy,z+dz,Material.OAK_LEAVES);}
-              private void build(Player p){World w=p.getWorld();int cx=p.getLocation().getBlockX(),cz=p.getLocation().getBlockZ(),y=p.getLocation().getBlockY()-1;
-                  disk(w,cx,y,cz,25,Material.STONE_BRICKS);disk(w,cx,y+1,cz,23,Material.POLISHED_ANDESITE);disk(w,cx,y+1,cz,19,Material.SMOOTH_STONE);
-                  for(int r=20;r<=23;r++)for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++)if(Math.abs(x*x+z*z-r*r)<=r)put(w,cx+x,y+1,cz+z,Material.QUARTZ_BLOCK);
-                  line(w,cx,cz,cx,cz-23,y+2,Material.SMOOTH_QUARTZ);line(w,cx,cz,cx,cz+23,y+2,Material.SMOOTH_QUARTZ);line(w,cx,cz,cx-23,cz,y+2,Material.SMOOTH_QUARTZ);line(w,cx,cz,cx+23,cz,y+2,Material.SMOOTH_QUARTZ);
-                  // Grand central fountain
-                  disk(w,cx,y+2,cz,6,Material.PRISMARINE_BRICKS);disk(w,cx,y+2,cz,4,Material.WATER);disk(w,cx,y+3,cz,2,Material.QUARTZ_BLOCK);for(int h=0;h<6;h++)put(w,cx,y+3+h,cz,Material.QUARTZ_PILLAR);put(w,cx,y+8,cz,Material.SEA_LANTERN);
-                  for(int[] d:new int[][]{{-15,-15},{15,-15},{-15,15},{15,15}}){pillar(w,cx+d[0],y+2,cz+d[1],9);put(w,cx+d[0],y+10,cz+d[1],Material.SEA_LANTERN);}
-                  // Four service buildings around the square
-                  kiosk(w,cx-14,y+2,cz+2,"КВЕСТЫ","/quests",Material.PURPUR_BLOCK);
-                  kiosk(w,cx+14,y+2,cz+2,"МАГАЗИН","/shop",Material.GOLD_BLOCK);
-                  kiosk(w,cx-14,y+2,cz-13,"ДОНАТ","/don",Material.PURPLE_GLAZED_TERRACOTTA);
-                  kiosk(w,cx+14,y+2,cz-13,"АРЕНА","/warp arena",Material.RED_NETHER_BRICKS);
-                  // Olympian temple at the north end
-                  for(int dx=-7;dx<=7;dx++)for(int dz=-3;dz<=3;dz++)put(w,cx+dx,y+2,cz-20+dz,Material.QUARTZ_BRICKS);
-                  for(int dx:new int[]{-6,-3,0,3,6})pillar(w,cx+dx,y+3,cz-21,6);
-                  for(int dx=-8;dx<=8;dx++)for(int dz=-4;dz<=4;dz++)if(Math.abs(dx)+Math.abs(dz)<=11)put(w,cx+dx,y+9,cz-20+dz,Material.QUARTZ_BLOCK);
-                  for(int x:new int[]{-22,22})for(int z:new int[]{-22,22})tree(w,cx+x,y+2,cz+z);
-                  // Lighting and boundary
-                  for(int x=-23;x<=23;x+=4)for(int z:new int[]{-23,23}){put(w,cx+x,y+2,cz+z,Material.CUT_COPPER);put(w,cx+x,y+3,cz+z,Material.LANTERN);}
-                  for(int z=-19;z<=19;z+=4)for(int x:new int[]{-23,23}){put(w,cx+x,y+2,cz+z,Material.CUT_COPPER);put(w,cx+x,y+3,cz+z,Material.LANTERN);}
-                  Location spawn=new Location(w,cx+0.5,y+2,cz+8.5,0,0);w.setSpawnLocation(spawn);
-                  plugin.getConfig().set("spawn.world",w.getName());plugin.getConfig().set("spawn.x",spawn.getX());plugin.getConfig().set("spawn.y",spawn.getY());plugin.getConfig().set("spawn.z",spawn.getZ());plugin.getConfig().set("spawn.yaw",spawn.getYaw());plugin.getConfig().set("spawn.pitch",spawn.getPitch());
-                  String q="zones.spawn.";plugin.getConfig().set(q+"world",w.getName());plugin.getConfig().set(q+"x1",cx-27);plugin.getConfig().set(q+"x2",cx+27);plugin.getConfig().set(q+"y1",w.getMinHeight());plugin.getConfig().set(q+"y2",w.getMaxHeight());plugin.getConfig().set(q+"z1",cz-27);plugin.getConfig().set(q+"z2",cz+27);plugin.saveConfig();
-                  p.teleport(spawn);p.sendMessage("§8[§dHellyCore§8] §aСпавн Олимпа построен! §7Площадь, фонтан, храм, 4 павильона и освещение.");
-              }
-              @Override public boolean onCommand(CommandSender s,Command c,String label,String[] args){if(!(s instanceof Player p)){s.sendMessage("Команду выполняет игрок.");return true;}if(!p.hasPermission("hellycore.admin")){p.sendMessage("Недостаточно прав.");return true;}if(args.length>0&&!args[0].equalsIgnoreCase("confirm")){p.sendMessage("§eКоманда создаст площадь 55×55 блоков вокруг тебя и частично заменит блоки на площадке. Освободи ровное место и выполни /spawnbuild confirm");return true;}if(args.length==0){p.sendMessage("§eОсвободи ровное место 55×55 блоков и выполни /spawnbuild confirm");return true;}build(p);return true;}
-          }
-          JAVA
           python3 - <<'PY'
           from pathlib import Path
           p=Path('src/main/java/ru/hellycore/HellyCore.java')
@@ -133,8 +86,8 @@ jobs:
       - name: Register commands and target Paper 1.21.4
         run: |
           sed -i 's/1.21.11-R0.1-SNAPSHOT/1.21.4-R0.1-SNAPSHOT/' build.gradle.kts
-          sed -i 's/version = "1.4.0"/version = "1.8.1"/' build.gradle.kts
-          sed -i "s/version: 1.4.0/version: 1.8.1/" src/main/resources/plugin.yml
+          sed -i 's/version = "1.4.0"/version = "1.9.0"/' build.gradle.kts
+          sed -i "s/version: 1.4.0/version: 1.9.0/" src/main/resources/plugin.yml
           python3 - <<'PY'
           from pathlib import Path
           p=Path('src/main/resources/plugin.yml')
@@ -148,6 +101,6 @@ jobs:
       - name: Upload single JAR
         uses: actions/upload-artifact@v4
         with:
-          name: HellyCore-1.8.1-single
-          path: build/libs/HellyCore-1.8.1.jar
+          name: HellyCore-1.9.0-single
+          path: build/libs/HellyCore-1.9.0.jar
           if-no-files-found: error
