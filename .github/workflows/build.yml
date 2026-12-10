@@ -119,7 +119,7 @@ jobs:
           p=Path('src/main/java/ru/hellycore/HellyCore.java')
           s=p.read_text()
           if 'new QuestSystem(this)' not in s:
-              s=s.replace('        setupShop();','        setupShop();\n        new QuestSystem(this);\n        new SpawnBuilder(this);',1)
+              s=s.replace('        setupShop();','        setupShop();\n        new QuestSystem(this);\n        new SpawnBuilder(this);\n        new ExpansionSystem(this);',1)
           old='private boolean canBuild(Player p,Location l){Region r=regionAt(l);'
           new='private boolean canBuild(Player p,Location l){if(insideSpawnZone(l))return p.hasPermission("hellycore.admin");Region r=regionAt(l);'
           if old not in s: raise SystemExit('canBuild hook not found')
@@ -133,13 +133,13 @@ jobs:
       - name: Register commands and target Paper 1.21.4
         run: |
           sed -i 's/1.21.11-R0.1-SNAPSHOT/1.21.4-R0.1-SNAPSHOT/' build.gradle.kts
-          sed -i 's/version = "1.4.0"/version = "1.7.0"/' build.gradle.kts
-          sed -i "s/version: 1.4.0/version: 1.7.0/" src/main/resources/plugin.yml
+          sed -i 's/version = "1.4.0"/version = "1.8.1"/' build.gradle.kts
+          sed -i "s/version: 1.4.0/version: 1.8.1/" src/main/resources/plugin.yml
           python3 - <<'PY'
           from pathlib import Path
           p=Path('src/main/resources/plugin.yml')
           s=p.read_text()
-          s=s.replace('permissions:\\n','  quests: {description: Open daily and weekly quests}\\n  spawnbuild: {description: Build the Olympian spawn plaza}\\npermissions:\\n',1)
+          s=s.replace('  case: {description: Open cases and manage case keys, aliases: [cases]}\\n','  case: {description: Open cases and manage case keys, aliases: [cases]}\\n  merchant: {description: Dollar-based merchant}\\n  relics: {description: Legendary artifacts and relics}\\n',1)\n          s=s.replace('permissions:\\n','  quests: {description: Open daily and weekly quests}\\n  spawnbuild: {description: Build the Olympian spawn plaza}\\npermissions:\\n',1)
           p.write_text(s)
           PY
       - name: Build HellyCore
@@ -147,6 +147,6 @@ jobs:
       - name: Upload single JAR
         uses: actions/upload-artifact@v4
         with:
-          name: HellyCore-1.7.0-single
-          path: build/libs/HellyCore-1.7.0.jar
+          name: HellyCore-1.8.1-single
+          path: build/libs/HellyCore-1.8.1.jar
           if-no-files-found: error
