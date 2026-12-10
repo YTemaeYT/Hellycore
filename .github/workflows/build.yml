@@ -81,6 +81,11 @@ jobs:
           helper='''    private boolean insideSpawnZone(Location l){String q="zones.spawn.";if(l.getWorld()==null||!getConfig().contains(q+"world")||!l.getWorld().getName().equals(getConfig().getString(q+"world")))return false;return l.getBlockX()>=Math.min(getConfig().getInt(q+"x1"),getConfig().getInt(q+"x2"))&&l.getBlockX()<=Math.max(getConfig().getInt(q+"x1"),getConfig().getInt(q+"x2"))&&l.getBlockY()>=Math.min(getConfig().getInt(q+"y1"),getConfig().getInt(q+"y2"))&&l.getBlockY()<=Math.max(getConfig().getInt(q+"y1"),getConfig().getInt(q+"y2"))&&l.getBlockZ()>=Math.min(getConfig().getInt(q+"z1"),getConfig().getInt(q+"z2"))&&l.getBlockZ()<=Math.max(getConfig().getInt(q+"z1"),getConfig().getInt(q+"z2"));}
           '''
           s=s.replace(marker,helper+marker,1)
+          old_menu='case "main" -> {switch(slot){case 10->openShop(p,"root");case 12->openDonMenu(p);case 14->openKitMenu(p);case 16->openWarpMenu(p);case 20->{p.closeInventory();p.performCommand("rg i");}case 22->{p.closeInventory();p.performCommand("bal");}case 24->{p.closeInventory();p.performCommand("hellycore");}case 30->openCaseMenu(p);}}'
+          new_menu='case "main" -> {switch(slot){case 10->{p.closeInventory();p.performCommand("merchant");}case 12->openDonMenu(p);case 14->openKitMenu(p);case 16->openWarpMenu(p);case 20->{p.closeInventory();p.performCommand("rg i");}case 22->{p.closeInventory();p.performCommand("bal");}case 24->{p.closeInventory();p.performCommand("hellycore");}case 30->{p.closeInventory();p.performCommand("cases");}}}'
+          if old_menu not in s: raise SystemExit('main menu routing hook not found')
+          s=s.replace(old_menu,new_menu,1)
+          s=s.replace('i==0?Material.IRON_PICKAXE:Material.DIAMOND_SWORD','i==0?Material.IRON_PICKAXE:Material.CHEST',1)
           p.write_text(s)
           PY
       - name: Inspect case and rank implementation
