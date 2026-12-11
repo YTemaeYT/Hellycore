@@ -94,7 +94,6 @@ public final class HellyHud implements Listener {
     private void refreshAll() {
         for (Player p : Bukkit.getOnlinePlayers()) {
             updateActionBar(p);
-            updateTab(p);
             updateScoreboard(p);
         }
     }
