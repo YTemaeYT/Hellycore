@@ -45,9 +45,6 @@ commands:
   relics: {description: Open relics and special items}
   junkman: {description: Exchange resources for donation cases}
   zone: {description: Configure spawn and PvP arena zones}
-  hellycore.staff.manage:
-    description: Manage staff ranks
-    default: op
 permissions:
   hellycore.staff.manage:
     description: Manage staff ranks
