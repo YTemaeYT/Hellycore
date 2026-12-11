@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "ru.hellycore"
-version = "1.4.0"
+version = "1.9.1"
 
 repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
