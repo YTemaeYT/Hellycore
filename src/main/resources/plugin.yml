@@ -27,6 +27,7 @@ commands:
   msg: {description: Send a private message, aliases: [tell, w]}
   reply: {description: Reply to a private message, aliases: [r]}
   hcreload: {description: Reload HellyCore}
+  hudreload: {description: Reload HUD settings, permission: hellycore.admin}
   pos1: {description: Set first selection point}
   pos2: {description: Set second selection point}
   wand: {description: Get selection wand}
