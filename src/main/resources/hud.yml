@@ -1,0 +1,47 @@
+# AstrixaHUD merged into HellyCore.
+# Apply changes with /hudreload. Values are read from HellyCore's existing config.yml.
+# Placeholders: {player} {display_name} {rank} {online} {max_players} {world} {ping}
+# {main} dollars, {credit} gems, {kills} {deaths}, {coin} {amethyst} {sword} {skull} {crystal}
+# {territory} is available in the actionbar and displays HellyCore's live region status.
+
+update-interval-ticks: 20
+
+actionbar:
+  enabled: true
+  resource-pack-background: true
+  left-offset: 18
+  format: "{coin} &e{main}$  &8|  {amethyst} &d{credit}  &8|  &7{territory}"
+
+tab:
+  enabled: true
+  banner: true
+  banner-lines: 3
+  header:
+    - "&fИгрок: &d{player}"
+    - "&fРанг: &6{rank}"
+    - "&fОнлайн: &d{online}&7/&f{max_players}"
+    - "&aHEL LYCORE • SMP / АНАРХИЯ"
+  footer:
+    - "&7Пинг: &f{ping}ms"
+    - "&aДобро пожаловать!"
+  player-name-format: "&7[{rank}] &f{player}"
+
+scoreboard:
+  enabled: true
+  resource-pack-title: false
+  title: "&d&lHELLYCORE"
+  resource-pack-rows: false
+  lines:
+    - "&7SMP • АНАРХИЯ"
+    - "&fИгрок: &d{player}"
+    - "&fРанг: &6{rank}"
+    - " "
+    - "&eЭКОНОМИКА"
+    - "&e{coin} Доллары: &f{main}"
+    - "&d{amethyst} Аметисты: &f{credit}"
+    - "  "
+    - "&aСТАТИСТИКА"
+    - "&7Убийства: &f{kills}"
+    - "&7Смерти: &f{deaths}"
+    - "   "
+    - "&7{world} • {ping}ms"
