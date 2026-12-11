@@ -1,8 +1,9 @@
-# AstrixaHUD merged into HellyCore.
-# Apply changes with /hudreload. Values are read from HellyCore's existing config.yml.
+# AstrixaHUD 7.1 — HUD7 layout merged into HellyCore.
+# TAB is deliberately left to HellyCore's existing TAB system.
+# Requires the AstrixaHUD 7 resource-pack font glyphs.
 # Placeholders: {player} {display_name} {rank} {online} {max_players} {world} {ping}
-# {main} dollars, {credit} gems, {kills} {deaths}, {coin} {amethyst} {sword} {skull} {crystal}
-# {territory} is available in the actionbar and displays HellyCore's live region status.
+# {main} dollars, {credit} amethysts, {kills} {deaths}, {coin} {amethyst} {sword} {skull} {crystal}
+# {territory} shows HellyCore's live region status in the actionbar.
 
 update-interval-ticks: 20
 
@@ -10,38 +11,27 @@ actionbar:
   enabled: true
   resource-pack-background: true
   left-offset: 18
-  format: "{coin} &e{main}$  &8|  {amethyst} &d{credit}  &8|  &7{territory}"
+  format: "{coin} &e{main}  &8|  {amethyst} &d{credit}  &8|  &7{territory}"
 
 tab:
-  enabled: true
-  banner: true
-  banner-lines: 3
-  header:
-    - "&fИгрок: &d{player}"
-    - "&fРанг: &6{rank}"
-    - "&fОнлайн: &d{online}&7/&f{max_players}"
-    - "&aHEL LYCORE • SMP / АНАРХИЯ"
-  footer:
-    - "&7Пинг: &f{ping}ms"
-    - "&aДобро пожаловать!"
-  player-name-format: "&7[{rank}] &f{player}"
+  enabled: false
 
 scoreboard:
   enabled: true
-  resource-pack-title: false
-  title: "&d&lHELLYCORE"
-  resource-pack-rows: false
+  resource-pack-title: true
+  title: "&a&lПРОФИЛЬ"
+  resource-pack-rows: true
   lines:
-    - "&7SMP • АНАРХИЯ"
-    - "&fИгрок: &d{player}"
-    - "&fРанг: &6{rank}"
-    - " "
-    - "&eЭКОНОМИКА"
-    - "&e{coin} Доллары: &f{main}"
+    - "&aПРОФИЛЬ"
+    - "&a✦ &fНик: &d{player}"
+    - "&a✦ &fРанг: {rank}"
+    - "&a✦ &fМир: &d{world}"
+    - "&aЭКОНОМИКА"
+    - "&e{coin} Монеты: &f{main}"
     - "&d{amethyst} Аметисты: &f{credit}"
-    - "  "
+    - " "
     - "&aСТАТИСТИКА"
-    - "&7Убийства: &f{kills}"
-    - "&7Смерти: &f{deaths}"
-    - "   "
-    - "&7{world} • {ping}ms"
+    - "&7{sword} Убийства: &d{kills}"
+    - "&7{skull} Смерти: &d{deaths}"
+    - "  "
+    - "&aastrixa.mcsh.gg"
