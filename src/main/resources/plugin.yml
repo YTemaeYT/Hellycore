@@ -49,6 +49,9 @@ commands:
     description: Manage staff ranks
     default: op
 permissions:
+  hellycore.staff.manage:
+    description: Manage staff ranks
+    default: op
   hellycore.admin:
     description: Full HellyCore administration
     default: op
