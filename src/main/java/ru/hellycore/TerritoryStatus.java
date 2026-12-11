@@ -24,12 +24,11 @@ public final class TerritoryStatus {
             plugin.getLogger().severe("Territory status cannot access region system: " + ex.getMessage());
         }
         this.regionAt = method;
-        Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                Status status = resolve(player);
-                player.sendActionBar(Component.text(status.text, status.color));
-            }
-        }, 1L, 10L);
+    }
+
+    public Component componentFor(Player player) {
+        Status status = resolve(player);
+        return Component.text(status.text, status.color);
     }
 
     private Status resolve(Player player) {
