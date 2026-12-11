@@ -56,7 +56,7 @@ public final class HellyHud implements Listener {
     }
 
     private Component legacy(String text) {
-        return LegacyComponentSerializer.legacyAmpersand().deserialize(text);
+        return LegacyComponentSerializer.legacySection().deserialize(text.replace('&', '§'));
     }
 
     private String rank(Player p) {
