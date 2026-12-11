@@ -150,7 +150,6 @@ public final class HellyHud implements Listener {
                 ? row(0) : fill(hud.getString("scoreboard.title", "&a&lHELLYCORE"), p);
         Objective objective = board.registerNewObjective("hellyhud", "dummy", legacy(title));
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
-        objective.numberFormat(org.bukkit.scoreboard.NumberFormat.blank());
         List<String> lines = hud.getStringList("scoreboard.lines");
         int count = Math.min(14, lines.size());
         for (int i = 0; i < count; i++) {
