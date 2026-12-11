@@ -28,6 +28,7 @@ commands:
   reply: {description: Reply to a private message, aliases: [r]}
   hcreload: {description: Reload HellyCore}
   hudreload: {description: Reload HUD settings, permission: hellycore.admin}
+  staffrank: {description: Manage separate staff ranks}
   pos1: {description: Set first selection point}
   pos2: {description: Set second selection point}
   wand: {description: Get selection wand}
@@ -44,6 +45,9 @@ commands:
   relics: {description: Open relics and special items}
   junkman: {description: Exchange resources for donation cases}
   zone: {description: Configure spawn and PvP arena zones}
+  hellycore.staff.manage:
+    description: Manage staff ranks
+    default: op
 permissions:
   hellycore.admin:
     description: Full HellyCore administration
