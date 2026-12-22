@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "mynick",
+  "version": "1.0.0",
+  "name": "MyNick",
+  "description": "Свой ник, префикс и место в табе. Видно только вам.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.mynick.MyNick"] },
+  "mixins": ["mynick.mixins.json"],
+  "depends": {
+    "fabricloader": "*",
+    "minecraft": "1.21.4",
+    "fabric-api": "*"
+  }
+}
