@@ -2,9 +2,6 @@ package dev.mynick;
 
 import com.google.gson.Gson;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,7 +9,16 @@ import java.nio.file.Path;
 
 public class Config {
     public String nick = "";
+    public String nickFrom = "";
+    public String nickTo = "";
     public String prefix = "";
+    public String prefixFrom = "";
+    public String prefixTo = "";
+    public String title = "";
+    public String titleFrom = "";
+    public String titleTo = "";
+    /** Название привилегии, которое сервер пишет в скорборде. */
+    public String serverRank = "";
     public int tabPosition = 0; // 0 = как на сервере, 1 = самый верх
 
     public static Config data = new Config();
@@ -38,30 +44,5 @@ public class Config {
         } catch (IOException e) {
             System.err.println("MyNick: не удалось сохранить настройки: " + e);
         }
-    }
-
-    public static boolean changesName() {
-        return !data.nick.isEmpty() || !data.prefix.isEmpty();
-    }
-
-    public static String realName() {
-        return MinecraftClient.getInstance().getSession().getUsername();
-    }
-
-    /** &a, &l и т.п. превращаются в цвета и стили. */
-    private static String colors(String s) {
-        return s.replaceAll("&([0-9a-fk-orA-FK-OR])", "\u00a7$1");
-    }
-
-    public static String shownNick() {
-        return data.nick.isEmpty() ? realName() : colors(data.nick) + "\u00a7r";
-    }
-
-    public static String shownPrefix() {
-        return data.prefix.isEmpty() ? "" : colors(data.prefix) + "\u00a7r ";
-    }
-
-    public static MutableText displayName() {
-        return Text.literal(shownPrefix() + shownNick());
     }
 }

@@ -1,6 +1,7 @@
 package dev.mynick.mixin;
 
 import dev.mynick.Config;
+import dev.mynick.Names;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.PlayerListHud;
 import net.minecraft.client.network.PlayerListEntry;
@@ -18,9 +19,12 @@ public class PlayerListHudMixin {
     @Inject(method = "getPlayerName", at = @At("RETURN"), cancellable = true)
     private void mynick$name(PlayerListEntry entry, CallbackInfoReturnable<Text> cir) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player != null && Config.changesName()
+        if (client.player != null && Names.changesName()
                 && entry.getProfile().getId().equals(client.player.getUuid())) {
-            cir.setReturnValue(Config.displayName());
+            // Свой префикс заменяет серверный, без него серверный остаётся.
+            cir.setReturnValue(Config.data.prefix.isEmpty()
+                    ? Names.replace(cir.getReturnValue(), Names.realName(), Names.nickAndTitle(), true)
+                    : Names.full());
         }
     }
 

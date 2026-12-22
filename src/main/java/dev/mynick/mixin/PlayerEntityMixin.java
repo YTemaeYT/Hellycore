@@ -1,6 +1,6 @@
 package dev.mynick.mixin;
 
-import dev.mynick.Config;
+import dev.mynick.Names;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class PlayerEntityMixin {
     @Inject(method = "getDisplayName", at = @At("RETURN"), cancellable = true)
     private void mynick$name(CallbackInfoReturnable<Text> cir) {
-        if (Config.changesName() && (Object) this == MinecraftClient.getInstance().player) {
-            cir.setReturnValue(Config.displayName());
+        if (Names.changesName() && (Object) this == MinecraftClient.getInstance().player) {
+            cir.setReturnValue(Names.full());
         }
     }
 }
