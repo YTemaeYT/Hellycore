@@ -15,7 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Строки скорборда собираются здесь из префикса и суффикса команды. */
 @Mixin(Team.class)
 public class TeamMixin {
-    @Inject(method = "decorateName", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "decorateName(Lnet/minecraft/scoreboard/AbstractTeam;Lnet/minecraft/text/Text;)Lnet/minecraft/text/MutableText;",
+            at = @At("RETURN"), cancellable = true)
     private static void mynick$sidebar(AbstractTeam team, Text name, CallbackInfoReturnable<MutableText> cir) {
         if (!SidebarState.drawing) return;
         Text line = cir.getReturnValue();
